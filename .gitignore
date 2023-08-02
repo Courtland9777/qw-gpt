@@ -132,6 +132,10 @@ fabric.properties
 
 ### Project Files and Folders ###
 /.env
-/source_documents/
-/db/
+source_documents/*
+db/*
 /processed_files.txt
+/.idea
+/.vscode
+/__pycache__
+/.venv
