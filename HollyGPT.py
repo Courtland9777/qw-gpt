@@ -8,6 +8,8 @@ from langchain.vectorstores import Chroma
 logging.basicConfig(level=logging.INFO)
 
 
+SEPARATOR_LINE = '-' * 80
+
 def main(prompt: str) -> None:
     """
     Run a similarity search on the given query and print the results.
@@ -37,13 +39,9 @@ def main(prompt: str) -> None:
         logging.info(f"No results found for query: {prompt}")
         return
 
+    results = [f"Result {i}\nSource: {doc.metadata['source']}\nPage: {doc.metadata['page']}\nContent:\n{doc.page_content}\n{SEPARATOR_LINE}" for i, doc in enumerate(query_results, 1)]
     logging.info(f"\nSearch results for query: '{prompt}'\n")
-    for i, doc in enumerate(query_results, 1):
-        logging.info(f"Result {i}")
-        logging.info(f"Source: {doc.metadata['source']}")
-        logging.info(f"Page: {doc.metadata['page']}")
-        logging.info(f"Content:\n{doc.page_content}\n")
-        logging.info('-' * 80)  # print a line to separate results
+    logging.info('\n'.join(results))
 
 
 if __name__ == "__main__":

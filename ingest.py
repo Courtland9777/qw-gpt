@@ -1,3 +1,5 @@
+import multiprocessing
+from functools import partial
 import logging
 import os
 from pathlib import Path
@@ -37,6 +39,13 @@ def process_file(file_path: Path, embeddings: HuggingFaceEmbeddings,
     logging.info(f"Processed file {file_path.name}")
 
 
+def process_file_wrapper(file_path, embeddings, text_splitter, collection_name, persist_directory):
+    try:
+        process_file(file_path, embeddings, text_splitter, collection_name, persist_directory)
+    except Exception as e:
+        logging.error(f"An error occurred while processing file {file_path.name}: {str(e)}")
+
+
 def main() -> None:
     """
     Main function that controls the flow of the program. 
@@ -55,24 +64,20 @@ def main() -> None:
     collection_name = os.getenv('COLLECTION_NAME', 'index')
 
     embeddings = HuggingFaceEmbeddings(model_name=model_name)
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size,
-                                                   chunk_overlap=chunk_overlap)
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    # A collection of file names that have already been run from a txt file
     processed_files = load_processed_files(processed_files_path)
 
-    unprocessed_files = [file_path for file_path in source_documents.glob('*.pdf')
-                         if file_path.name not in processed_files]
+    unprocessed_files = [file_path for file_path in source_documents.glob('*.pdf') if
+                         file_path.name not in processed_files]
 
     if not unprocessed_files:
         logging.info("No new files to ingest in source_documents.")
         return
 
-    for file_path in unprocessed_files:
-        try:
-            process_file(file_path, embeddings, text_splitter,
-                         collection_name, persist_directory)
-        except Exception as e:
-            logging.error(f"An error occurred while processing file \
-                          {file_path.name}: {str(e)}")
+    with multiprocessing.Pool() as pool:
+        pool.map(partial(process_file_wrapper, embeddings=embeddings, text_splitter=text_splitter,
+                         collection_name=collection_name, persist_directory=persist_directory), unprocessed_files)
 
 
 if __name__ == "__main__":
