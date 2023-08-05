@@ -1,3 +1,4 @@
+import argparse
 import logging
 import os
 import sys
@@ -7,15 +8,16 @@ from langchain.vectorstores import Chroma
 
 logging.basicConfig(level=logging.INFO)
 
-
 SEPARATOR_LINE = '-' * 80
 
-def main(prompt: str) -> None:
+
+def main(prompt: str, show_similarity: bool) -> None:
     """
     Run a similarity search on the given query and print the results.
 
     Args:
         prompt (str): The query to search for.
+        show_similarity (bool): Whether to show similarity measures.
     """
     try:
         model_name = os.getenv('MODEL_NAME', 'all-MiniLM-L6-v2')
@@ -39,16 +41,27 @@ def main(prompt: str) -> None:
         logging.info(f"No results found for query: {prompt}")
         return
 
-    results = [f"Result {i}\nSource: {doc.metadata['source']}\nPage: {doc.metadata['page']}\nContent:\n{doc.page_content}\n{SEPARATOR_LINE}" for i, doc in enumerate(query_results, 1)]
+    results = [
+        f"Result {i}\nSource: {doc.metadata['source']}\nPage: {doc.metadata['page']}\nContent:\n{doc.page_content}\nSimilarity: {doc.similarity if show_similarity else ''}\n{SEPARATOR_LINE}"
+        for i, doc in enumerate(query_results, 1)]
     logging.info(f"\nSearch results for query: '{prompt}'\n")
     logging.info('\n'.join(results))
 
 
 if __name__ == "__main__":
-    # Check that a query was passed in
-    if len(sys.argv) < 2:
-        logging.error(
-            "You must supply a query string. Usage: python script.py \"<query>\"")
-        exit(1)
-    query = sys.argv[1]
-    main(query)
+    # Create the parser
+    parser = argparse.ArgumentParser(description='Process some inputs.')
+
+    # Add the arguments
+    parser.add_argument('--prompt', type=str, help='The prompt to use for the AI model')
+    parser.add_argument('--show_similarity', action='store_true',
+                        help='If set, the AI will show similarity measures in the response')
+
+    # Parse the arguments
+    args = parser.parse_args()
+
+    # If no prompt is provided, ask the user to enter one
+    if args.prompt is None:
+        args.prompt = input("Please enter a prompt: ")
+
+    main(args.prompt, args.show_similarity)
