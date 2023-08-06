@@ -33,7 +33,7 @@ pip install -r requirements.txt
 
 ## Usage
 
-To process PDF documents, run the `ingest.py` script. The script will process all PDFs in the specified directory and store the generated embeddings for future use.
+To process PDF documents, run the `ingest.py` script. The script will process all PDFs in the source_documents directory and store the generated embeddings for future use.
 
 ```bash
 python ingest.py
