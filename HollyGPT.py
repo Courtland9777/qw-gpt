@@ -1,6 +1,7 @@
 import argparse
 import logging
 import os
+import sys
 
 from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.vectorstores import Chroma
@@ -22,16 +23,16 @@ def main(prompt: str, show_similarity: bool) -> None:
         model_name = os.getenv('MODEL_NAME', 'all-MiniLM-L6-v2')
         embeddings = HuggingFaceEmbeddings(model_name=model_name)
         collection_name = os.getenv('COLLECTION_NAME', 'index')
-        persist_directory = os.getenv('PERSIST_DIRECTORY', './chroma_db')
-        chroma_db = Chroma(collection_name=collection_name,
-                           persist_directory=persist_directory,
-                           embedding_function=embeddings)
+        persist_directory = os.getenv('PERSIST_DIRECTORY', './db')
+        db = Chroma(collection_name=collection_name,
+                    persist_directory=persist_directory,
+                    embedding_function=embeddings)
     except Exception as e:
         logging.error(f"An error occurred during setup: {str(e)}")
         return
 
     try:
-        query_results = chroma_db.similarity_search(prompt, k=int(os.getenv('K', '5')))
+        query_results = db.similarity_search(prompt, k=int(os.getenv('K', '5')))
     except Exception as e:
         logging.error(f"An error occurred during search: {str(e)}")
         return
