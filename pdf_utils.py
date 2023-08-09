@@ -1,4 +1,3 @@
-import os
 # pdf_utils.py
 import logging
 from pathlib import Path
@@ -27,7 +26,7 @@ def load_processed_files(file_name: Path) -> set:
             return set(line.strip() for line in file)
     except Exception as e:
         logging.error(f"An error occurred while loading processed files from {file_name}: {str(e)}")
-        raise
+        return
 
 
 def add_processed_file(file_path: Path, file_name: str):
