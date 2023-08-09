@@ -75,7 +75,7 @@ def main() -> None:
     chunk_size = int(os.environ.get('CHUNK_SIZE', '500'))
     chunk_overlap = int(os.environ.get('CHUNK_OVERLAP', '50'))
     model_name = os.environ.get('MODEL_NAME', 'all-MiniLM-L6-v2')
-    persist_directory = os.environ.get('PERSIST_DIRECTORY', 'db')
+    persist_directory = Path(os.environ.get('PERSIST_DIRECTORY', 'db'))
     collection_name = os.environ.get('COLLECTION_NAME', 'index')
     num_processes = int(os.environ.get('NUM_PROCESSES', multiprocessing.cpu_count()))
 
