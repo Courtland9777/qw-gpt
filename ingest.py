@@ -1,6 +1,5 @@
 import concurrent.futures
 import logging
-import multiprocessing
 import os
 from pathlib import Path
 
@@ -77,7 +76,6 @@ def main() -> None:
     model_name = os.environ.get('MODEL_NAME', 'all-MiniLM-L6-v2')
     persist_directory = Path(os.environ.get('PERSIST_DIRECTORY', 'db'))
     collection_name = os.environ.get('COLLECTION_NAME', 'index')
-    num_processes = int(os.environ.get('NUM_PROCESSES', multiprocessing.cpu_count()))
 
     embeddings = HuggingFaceEmbeddings(model_name=model_name)
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
