@@ -1,6 +1,6 @@
-# HollyGPT: A Robust PDF Document Processor and Search Engine
+# qw-GPT: A Robust PDF Document Processor and Search Engine
 
-HollyGPT is a powerful tool designed for processing large sets of PDF documents and enabling efficient, context-based search through their content. It utilizes language embeddings to represent document content in a vector space, making it easy to find similar content based on user-provided prompts.
+qw-GPT is a powerful tool designed for processing large sets of PDF documents and enabling efficient, context-based search through their content. It utilizes language embeddings to represent document content in a vector space, making it easy to find similar content based on user-provided prompts.
 
 ## Features
 
@@ -16,13 +16,13 @@ This project relies on the 'langchain' Python package (version 0.0.249). Please 
 Clone the repository to your local machine:
 
 ```bash
-git clone https://github.com/courtland9777/holly-gpt.git
+git clone https://github.com/courtland9777/qw-gpt.git
 ```
 
 Navigate into the cloned repository:
 
 ```bash
-cd holly-gpt
+cd qw-gpt
 ```
 
 Install the necessary Python packages:
@@ -39,10 +39,10 @@ To process PDF documents, run the `ingest.py` script. The script will process al
 python ingest.py
 ```
 
-To conduct a similarity search, run the `HollyGPT.py` script. You can provide a prompt and decide whether to show similarity measures using the `--prompt` and `--show_similarity` flags, respectively:
+To conduct a similarity search, run the `qw-GPT.py` script. You can provide a prompt and decide whether to show similarity measures using the `--prompt` and `--show_similarity` flags, respectively:
 
 ```bash
-python HollyGPT.py --prompt "<Your Prompt Here>" --show_similarity
+python qw-GPT.py --prompt "<Your Prompt Here>" --show_similarity
 ```
 
 If the `--prompt` flag is not provided, the script will prompt you to enter a prompt. If the `--show_similarity` flag is not provided, the script will not show similarity measures in the search results.
