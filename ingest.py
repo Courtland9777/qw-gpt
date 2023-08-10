@@ -40,15 +40,18 @@ def process_file(file_path: Path, embeddings: HuggingFaceEmbeddings,
 
 def ingest_files(directory_path: Path, embeddings: HuggingFaceEmbeddings,
                  text_splitter: RecursiveCharacterTextSplitter,
-                 collection_name: str, persist_directory: str) -> None:
-    files_to_process = [file for file in directory_path.glob('*.pdf') if file.name not in load_or_create_processed_filenames_set(processed_files_path)]
+                 collection_name: str, persist_directory: Path) -> None:
+    files_to_process = [file for file in directory_path.glob('*.pdf') if
+                        file.name not in load_or_create_processed_filenames_set(processed_files_path)]
 
     if not files_to_process:
         logging.info("No new files to ingest in source_documents.")
         return
 
     with concurrent.futures.ThreadPoolExecutor() as executor:
-        futures = [executor.submit(process_file, file_path, embeddings, text_splitter, collection_name, persist_directory) for file_path in files_to_process]
+        futures = [
+            executor.submit(process_file, file_path, embeddings, text_splitter, collection_name, str(persist_directory))
+            for file_path in files_to_process]
         for future in concurrent.futures.as_completed(futures):
             try:
                 future.result()
