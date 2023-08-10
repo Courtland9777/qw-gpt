@@ -8,7 +8,7 @@ from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.vectorstores import Chroma
 
-from pdf_utils import add_processed_file, has_pdf_files, load_processed_files
+from pdf_utils import append_processed_filename_to_text_file, has_pdf_files, load_or_create_processed_filenames_set
 
 logging.basicConfig(level=logging.INFO)
 
@@ -34,14 +34,14 @@ def process_file(file_path: Path, embeddings: HuggingFaceEmbeddings,
     Chroma.from_documents(docs, embedding=embeddings,
                           collection_name=collection_name,
                           persist_directory=persist_directory)
-    add_processed_file(processed_files_path, file_path.name)
+    append_processed_filename_to_text_file(processed_files_path, file_path.name)
     logging.info(f"Processed file {file_path.name}")
 
 
 def ingest_files(directory_path: Path, embeddings: HuggingFaceEmbeddings,
                  text_splitter: RecursiveCharacterTextSplitter,
                  collection_name: str, persist_directory: str) -> None:
-    files_to_process = [file for file in directory_path.glob('*.pdf') if file.name not in load_processed_files(processed_files_path)]
+    files_to_process = [file for file in directory_path.glob('*.pdf') if file.name not in load_or_create_processed_filenames_set(processed_files_path)]
 
     if not files_to_process:
         logging.info("No new files to ingest in source_documents.")

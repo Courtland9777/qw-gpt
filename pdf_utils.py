@@ -14,8 +14,8 @@ def has_pdf_files(directory_path: Path) -> bool:
         return False
 
 
-def load_processed_files(file_name: Path) -> set:
-    """Loads a list of processed files from a text file."""
+def load_or_create_processed_filenames_set(file_name: Path) -> set:
+    """loads a set of processed filenames from a specified text file."""
     logging.info("Loading processed files...")
     try:
         if not file_name.is_file():
@@ -26,10 +26,10 @@ def load_processed_files(file_name: Path) -> set:
             return set(line.strip() for line in file)
     except Exception as e:
         logging.error(f"An error occurred while loading processed files from {file_name}: {str(e)}")
-        return
+        return set()
 
 
-def add_processed_file(file_path: Path, file_name: str):
+def append_processed_filename_to_text_file(file_path: Path, file_name: str):
     """Appends a processed file name to a text file."""
     if file_path.exists() and file_path.is_file() and file_name:
         try:
