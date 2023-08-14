@@ -7,7 +7,7 @@ def has_pdf_files(directory_path: Path) -> bool:
     """Checks if the directory contains any PDF files."""
     try:
         logging.info("Checking for PDF files...")
-        files = directory_path.glob('*.pdf')
+        files = directory_path.rglob('*.pdf')
         return any(files)
     except Exception as e:
         logging.error(f"An error occurred while checking for PDF files in directory {directory_path}: {str(e)}")
