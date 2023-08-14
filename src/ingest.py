@@ -1,6 +1,5 @@
 import concurrent.futures
 import logging
-import multiprocessing
 import os
 from pathlib import Path
 
@@ -9,7 +8,7 @@ from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.vectorstores import Chroma
 
-from pdf_utils import add_processed_file, has_pdf_files, load_processed_files
+from pdf_utils import append_processed_filename_to_text_file, has_pdf_files, load_or_create_processed_filenames_set
 
 logging.basicConfig(level=logging.INFO)
 
@@ -35,21 +34,24 @@ def process_file(file_path: Path, embeddings: HuggingFaceEmbeddings,
     Chroma.from_documents(docs, embedding=embeddings,
                           collection_name=collection_name,
                           persist_directory=persist_directory)
-    add_processed_file(processed_files_path, file_path.name)
+    append_processed_filename_to_text_file(processed_files_path, file_path.name)
     logging.info(f"Processed file {file_path.name}")
 
 
 def ingest_files(directory_path: Path, embeddings: HuggingFaceEmbeddings,
                  text_splitter: RecursiveCharacterTextSplitter,
-                 collection_name: str, persist_directory: str) -> None:
-    files_to_process = [file for file in directory_path.glob('*.pdf') if file.name not in load_processed_files(processed_files_path)]
+                 collection_name: str, persist_directory: Path) -> None:
+    files_to_process = [file for file in directory_path.glob('*.pdf') if
+                        file.name not in load_or_create_processed_filenames_set(processed_files_path)]
 
     if not files_to_process:
         logging.info("No new files to ingest in source_documents.")
         return
 
     with concurrent.futures.ThreadPoolExecutor() as executor:
-        futures = [executor.submit(process_file, file_path, embeddings, text_splitter, collection_name, persist_directory) for file_path in files_to_process]
+        futures = [
+            executor.submit(process_file, file_path, embeddings, text_splitter, collection_name, str(persist_directory))
+            for file_path in files_to_process]
         for future in concurrent.futures.as_completed(futures):
             try:
                 future.result()
@@ -77,7 +79,6 @@ def main() -> None:
     model_name = os.environ.get('MODEL_NAME', 'all-MiniLM-L6-v2')
     persist_directory = Path(os.environ.get('PERSIST_DIRECTORY', 'db'))
     collection_name = os.environ.get('COLLECTION_NAME', 'index')
-    num_processes = int(os.environ.get('NUM_PROCESSES', multiprocessing.cpu_count()))
 
     embeddings = HuggingFaceEmbeddings(model_name=model_name)
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
