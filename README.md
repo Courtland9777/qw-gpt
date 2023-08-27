@@ -1,52 +1,60 @@
-# qw-GPT: A Robust PDF Document Processor and Search Engine
+# Query Writer GPT Web UI
 
-qw-GPT is a powerful tool designed for processing large sets of PDF documents and enabling efficient, context-based search through their content. It utilizes language embeddings to represent document content in a vector space, making it easy to find similar content based on user-provided prompts.
+## Description
+
+This repository contains the source code for the Query Writer GPT Web UI, an application designed for document management and text similarity search. The application is built using Streamlit and offers features like PDF uploading, similarity search, and database management.
+
+## Table of Contents
+
+1. [Features](#features)
+2. [Installation](#installation)
+3. [Usage](#usage)
+4. [Dependencies](#dependencies)
+5. [Contributing](#contributing)
+6. [License](#license)
 
 ## Features
 
-- **PDF Document Processing**: Processes PDF files, splitting the content into chunks and embedding these chunks into a vector space using a pre-trained language model.
-- **Search Engine**: Conducts similarity searches within the embedded vector space using user-provided prompts. It can also provide similarity measures in the search results.
+- **PDF Upload**: Users can upload PDF documents for processing.
+- **Similarity Search**: Perform text similarity searches on the uploaded documents.
+- **Database Management**: Clear the existing database and manage uploaded files.
 
-## Requirements
+### Modules
 
-This project relies on the 'langchain' Python package (version 0.0.249). Please refer to the `requirements.txt` file for details.
+1. **qw_gpt_web_ui.py**: Main web UI built using Streamlit.
+2. **similarity_search.py**: Utilities for setting up and performing similarity searches.
+3. **user_interaction_handlers.py**: Handler functions for managing user interactions.
 
-## Setup
+## Installation
 
-Clone the repository to your local machine:
+Clone this repository and navigate to the project directory. Then, install the required packages:
 
-```bash
-git clone https://github.com/courtland9777/qw-gpt.git
 ```
-
-Navigate into the cloned repository:
-
-```bash
-cd qw-gpt
-```
-
-Install the necessary Python packages:
-
-```bash
+git clone https://github.com/yourusername/QueryWriterGPTWebUI.git
+cd QueryWriterGPTWebUI
 pip install -r requirements.txt
 ```
 
 ## Usage
 
-To process PDF documents, run the `ingest.py` script. The script will process all PDFs in the source_documents directory and store the generated embeddings for future use.
+To run the application, use the following command:
 
-```bash
-python ingest.py
+```
+streamlit run qw_gpt_web_ui.py
 ```
 
-To conduct a similarity search, run the `qw-GPT.py` script. You can provide a prompt and decide whether to show similarity measures using the `--prompt` and `--show_similarity` flags, respectively:
+## Dependencies
 
-```bash
-python similarity_search.py --prompt "<Your Prompt Here>" --show_similarity
-```
+- Streamlit
+- langchain.text_splitter
+- langchain.embeddings
+- langchain.vectorstores
+- Other dependencies can be found in `requirements.txt`.
 
-If the `--prompt` flag is not provided, the script will prompt you to enter a prompt. If the `--show_similarity` flag is not provided, the script will not show similarity measures in the search results.
+## Contributing
+
+Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
 ## License
 
-All Rights Reserved
+All rights reserved
