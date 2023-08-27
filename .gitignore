@@ -264,3 +264,4 @@ db/*
 processed_files.txt
 .idea
 .vscode
+list_files_and_folders.py
