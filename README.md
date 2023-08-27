@@ -42,7 +42,7 @@ python ingest.py
 To conduct a similarity search, run the `qw-GPT.py` script. You can provide a prompt and decide whether to show similarity measures using the `--prompt` and `--show_similarity` flags, respectively:
 
 ```bash
-python qw-GPT.py --prompt "<Your Prompt Here>" --show_similarity
+python similarity_search.py --prompt "<Your Prompt Here>" --show_similarity
 ```
 
 If the `--prompt` flag is not provided, the script will prompt you to enter a prompt. If the `--show_similarity` flag is not provided, the script will not show similarity measures in the search results.
