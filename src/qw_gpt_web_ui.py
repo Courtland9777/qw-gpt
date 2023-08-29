@@ -22,7 +22,7 @@ import streamlit as st
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.embeddings import HuggingFaceEmbeddings
-from src.user_interaction_handlers import (
+from user_interaction_handlers import (
     handle_pdf_upload,
     handle_clear_database,
     handle_similarity_search,
@@ -101,3 +101,4 @@ def main():
 if __name__ == '__main__':
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
     main()
+
