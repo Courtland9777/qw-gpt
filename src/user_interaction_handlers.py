@@ -32,11 +32,13 @@ from pathlib import Path
 logging.basicConfig(level=logging.INFO)
 
 
-def handle_pdf_upload(text_splitter, collection_name, persist_directory, uploaded_pdf):
+def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter,
+                      collection_name, persist_directory, uploaded_pdf):
     """
     Handle PDF upload, process the text, and add it to the Chroma database.
 
     Args:
+        embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
         text_splitter: A text splitting utility.
         collection_name (str): The name of the Chroma database collection.
         persist_directory (str): The directory for database persistence.
@@ -65,11 +67,13 @@ def handle_pdf_upload(text_splitter, collection_name, persist_directory, uploade
     st.write(f"File {uploaded_pdf.name} processed and added to the database!")
 
 
-def handle_similarity_search(collection_name, persist_directory, show_similarity, query, k):
+def handle_similarity_search(embeddings: HuggingFaceEmbeddings, collection_name,
+                             persist_directory, show_similarity, query, k):
     """
     Perform a similarity search on the Chroma database using the given query and parameters.
 
     Args:
+        embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
         collection_name (str): The name of the Chroma database collection to search in.
         persist_directory (str): The directory where the database is persisted.
         show_similarity (bool): Whether to show similarity scores.
@@ -201,5 +205,4 @@ def handle_get_list_of_files():
             st.write(file_name)
 
 
-if __name__ == '__main__':
-    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+# if __name__ == '__main__':
