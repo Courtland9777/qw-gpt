@@ -87,7 +87,7 @@ def main():
     if uploaded_pdf is not None and st.session_state.uploaded_file != uploaded_pdf:
         st.session_state.uploaded_file = uploaded_pdf
         # Handle PDF upload and ingestion
-        handle_pdf_upload(text_splitter, collection_index_name, persist_directory_name, uploaded_pdf)
+        handle_pdf_upload(embeddings, text_splitter, collection_index_name, persist_directory_name, uploaded_pdf)
 
     # Similarity Search Section
     st.header("2. Similarity Search")
@@ -95,7 +95,7 @@ def main():
     k = st.slider("Number of results:", min_value=1, max_value=20, value=5)
     if st.button("Search"):
         # Handle similarity search and display
-        handle_similarity_search(collection_index_name, persist_directory_name, show_similarity, query, k)
+        handle_similarity_search(embeddings, collection_index_name, persist_directory_name, show_similarity, query, k)
 
 
 if __name__ == '__main__':
