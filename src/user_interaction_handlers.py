@@ -166,7 +166,7 @@ def handle_clear_database():
     try:
         logging.info('User confirmed to clear the database.')
         clear_directory(Path('./source_documents'))
-        clear_directory(Path('./db'))
+        clear_directory(Path('./src/db'))
         st.success('Database and source documents cleared.')
         logging.info('Successfully cleared the database and source documents.')
 
