@@ -42,10 +42,10 @@ def configure_sidebar():
     st.sidebar.header("Configuration")
 
     # Slider for selecting the chunk size
-    chunk_size_slider = st.sidebar.slider("Chunk Size:", min_value=50, max_value=2000, value=500)
+    chunk_size_slider = st.sidebar.slider("Chunk Size:", min_value=300, max_value=2000, value=500)
 
     # Slider for selecting the chunk overlap
-    chunk_overlap_slider = st.sidebar.slider("Chunk Overlap:", min_value=0, max_value=500, value=50)
+    chunk_overlap_slider = st.sidebar.slider("Chunk Overlap:", min_value=0, max_value=200, value=50)
 
     # Checkbox for showing similarity numbers
     show_similarity_slider = st.sidebar.checkbox("Show similarity numbers", value=False)
@@ -98,7 +98,11 @@ def main():
         handle_similarity_search(embeddings, collection_index_name, persist_directory_name, show_similarity, query, k)
 
 
-if __name__ == '__main__':
-    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-    main()
+@st.cache_resource
+def load_model() -> HuggingFaceEmbeddings:
+    return HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
+
+if __name__ == '__main__':
+    embeddings = load_model()
+    main()
