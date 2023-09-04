@@ -91,11 +91,15 @@ def main():
 
     # Similarity Search Section
     st.header("2. Similarity Search")
-    query = st.text_input("Enter your query:")
-    k = st.slider("Number of results:", min_value=1, max_value=20, value=5)
-    if st.button("Search"):
-        # Handle similarity search and display
-        handle_similarity_search(embeddings, collection_index_name, persist_directory_name, show_similarity, query, k)
+    with st.form(key='similarity_search_form'):
+        query = st.text_input("Enter your query:")
+        k = st.slider("Number of results:", min_value=1, max_value=20, value=5)
+        submit_button = st.form_submit_button("Search")
+
+        if submit_button:
+            # Handle similarity search and display
+            handle_similarity_search(embeddings, collection_index_name, persist_directory_name, show_similarity, query,
+                                     k)
 
 
 @st.cache_resource
