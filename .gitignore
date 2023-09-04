@@ -257,11 +257,11 @@ pyvenv.cfg
 pip-selfcheck.json
 
 ### Project Files and Folders ###
-source_documents/*
-!source_documents/.gitkeep
-db/*
-!db/.gitkeep
+src/.streamlit
+src/source_documents/*
+src/!source_documents/.gitkeep
+src/db/*
+src/!db/.gitkeep
 processed_files.txt
 .idea
 .vscode
-list_files_and_folders.py
