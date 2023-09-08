@@ -3,13 +3,9 @@ services:
   application:
     build:
       context: .
-      dockerfile: ./Dockerfile
+      dockerfile: Dockerfile
     image: application
     container_name: application
-    volumes:
-      - ./:/app/
-    networks:
-      - net
     ports:
       - "8505:8505"
     depends_on:
@@ -21,13 +17,7 @@ services:
       - index_data:/chroma/.chroma/index
     ports:
       - "8000:8000"
-    networks:
-      - net
 
 volumes:
   index_data:
     driver: local
-
-networks:
-  net:
-    driver: bridge

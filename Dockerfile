@@ -9,7 +9,7 @@ COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the project files into the container
-COPY . /app/
+COPY .. /app/
 
 # Default command to run Streamlit app
-CMD ["streamlit", "run", "qw_gpt_web_ui.py"]
+CMD ["streamlit", "run", "src/qw_gpt_web_ui.py", "--server.port=8505"]

@@ -109,7 +109,7 @@ def load_model() -> HuggingFaceEmbeddings:
 
 @st.cache_resource
 def load_chroma_collection() -> Collection:
-    chromadb_client = chromadb.HttpClient(host="localhost", port="8000")
+    chromadb_client = chromadb.HttpClient(host="chroma", port="8000")
     return chromadb_client.get_or_create_collection(name="index")
 
 
