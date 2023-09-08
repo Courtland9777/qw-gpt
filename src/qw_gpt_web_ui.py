@@ -17,8 +17,9 @@ Dependencies:
 - src.handles: For handling user interactions.
 
 """
-
+import chromadb
 import streamlit as st
+from chromadb.api.models.Collection import Collection
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.embeddings import HuggingFaceEmbeddings
@@ -65,9 +66,6 @@ def main():
     """
     Main function to handle the Streamlit UI logic.
     """
-    # Initialize constants and directory paths
-    collection_index_name = "index"
-    persist_directory_name = "./db"
 
     # Sidebar Configuration
     chunk_size, chunk_overlap, show_similarity = configure_sidebar()
@@ -87,7 +85,7 @@ def main():
     if uploaded_pdf is not None and st.session_state.uploaded_file != uploaded_pdf:
         st.session_state.uploaded_file = uploaded_pdf
         # Handle PDF upload and ingestion
-        handle_pdf_upload(embeddings, text_splitter, collection_index_name, persist_directory_name, uploaded_pdf)
+        handle_pdf_upload(embeddings, text_splitter, uploaded_pdf, chroma_collection)
 
     # Similarity Search Section
     st.header("2. Similarity Search")
@@ -98,8 +96,10 @@ def main():
 
         if submit_button:
             # Handle similarity search and display
-            handle_similarity_search(embeddings, collection_index_name, persist_directory_name, show_similarity, query,
-                                     k)
+            handle_similarity_search(show_similarity=show_similarity,
+                                     query=query,
+                                     k=k,
+                                     chroma_collection=chroma_collection)
 
 
 @st.cache_resource
@@ -107,6 +107,13 @@ def load_model() -> HuggingFaceEmbeddings:
     return HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 
+@st.cache_resource
+def load_chroma_collection() -> Collection:
+    chromadb_client = chromadb.HttpClient(host="localhost", port="8000")
+    return chromadb_client.get_or_create_collection(name="index")
+
+
 if __name__ == '__main__':
     embeddings = load_model()
+    chroma_collection = load_chroma_collection()
     main()

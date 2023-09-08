@@ -20,28 +20,29 @@ Dependencies:
 """
 
 import logging
+
+from chromadb.api.models.Collection import Collection
 import streamlit as st
 import os
 
 from similarity_search import similarity_search
-from langchain.vectorstores import Chroma
 from langchain.document_loaders import PyPDFLoader
 from langchain.embeddings import HuggingFaceEmbeddings
 from pathlib import Path
+from typing import Optional, List
 
 logging.basicConfig(level=logging.INFO)
 
 
 def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter,
-                      collection_name, persist_directory, uploaded_pdf):
+                      uploaded_pdf, chroma_collection: Collection):
     """
     Handle PDF upload, process the text, and add it to the Chroma database.
 
     Args:
         embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
         text_splitter: A text splitting utility.
-        collection_name (str): The name of the Chroma database collection.
-        persist_directory (str): The directory for database persistence.
+        chroma_collection (Collection): The Chroma database collection.
         uploaded_pdf: The uploaded PDF file.
 
     Returns:
@@ -61,58 +62,30 @@ def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter,
 
     loader = PyPDFLoader(str(file_path))
     docs = loader.load_and_split(text_splitter)
-    Chroma.from_documents(documents=docs, embedding=embeddings,
-                          collection_name=collection_name,
-                          persist_directory=persist_directory)
+    chroma_collection.add(documents=docs, embeddings=embeddings)
+
     st.write(f"File {uploaded_pdf.name} processed and added to the database!")
 
 
-def handle_similarity_search(embeddings: HuggingFaceEmbeddings, collection_name,
-                             persist_directory, show_similarity, query, k):
+def handle_similarity_search(show_similarity, query, k, chroma_collection: Collection) -> Optional[List[str]]:
     """
     Perform a similarity search on the Chroma database using the given query and parameters.
 
     Args:
-        embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
-        collection_name (str): The name of the Chroma database collection to search in.
-        persist_directory (str): The directory where the database is persisted.
         show_similarity (bool): Whether to show similarity scores.
         query (str): The text query for the similarity search.
         k (int): The number of top results to retrieve.
+        chroma_collection (Collection): The Chroma database collection.
 
     Returns:
         List[Tuple[str, float]]: A list of tuples containing the matched document IDs and their similarity scores.
     """
 
     # Call the similarity search function
-    results = similarity_search(prompt=query,
-                                show_similarity=show_similarity,
-                                embeddings=embeddings,
-                                collection_name=collection_name,
-                                persist_directory=persist_directory,
-                                num_results=k)
-
-    # Display the results with improved readability
-    st.markdown("### Similarity Search Results")
-    for i, result in enumerate(results):
-        st.markdown("---")
-        formatted_result = result.replace('\n', '<br/>')
-        st.markdown(f"<font size=4>{formatted_result}</font>", unsafe_allow_html=True)
-    # Call the similarity search function
-    results = similarity_search(prompt=query,
-                                show_similarity=show_similarity,
-                                embeddings=embeddings,
-                                collection_name=collection_name,
-                                persist_directory=persist_directory,
-                                num_results=k)
-
-    # Display the results with improved readability
-    st.markdown("### Similarity Search Results")
-    for i, result in enumerate(results):
-        st.markdown("---")
-        st.markdown(f"**Result {i + 1}**")
-        formatted_result = result.replace('', '<br/>')
-        st.markdown(f"<font size=4>{formatted_result}</font>", unsafe_allow_html=True)
+    return similarity_search(prompt=query,
+                             show_similarity=show_similarity,
+                             num_results=k,
+                             chroma_collection=chroma_collection)
 
 
 def remove_directory_recursive(directory: Path):
@@ -203,6 +176,5 @@ def handle_get_list_of_files():
         st.info("List of files in the directory:")
         for file_name in file_names:
             st.write(file_name)
-
 
 # if __name__ == '__main__':
