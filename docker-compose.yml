@@ -1,15 +1,27 @@
 version: "3.8"
 services:
-  application:
+  qw-gpt:
     build:
+      network: host
       context: .
       dockerfile: Dockerfile
-    image: application
-    container_name: application
+    image: qw-gpt
+    container_name: qw-gpt
     ports:
       - "8505:8505"
     depends_on:
       - chroma
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "200k"
+        max-file: "10"
 
   chroma:
     image: ghcr.io/chroma-core/chroma:latest
@@ -17,7 +29,7 @@ services:
       - index_data:/chroma/.chroma/index
     ports:
       - "8000:8000"
-
+    environment:
+      ALLOW_RESET: TRUE
 volumes:
   index_data:
-    driver: local

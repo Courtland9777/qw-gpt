@@ -17,17 +17,16 @@ Dependencies:
 - src.handles: For handling user interactions.
 
 """
-import chromadb
+
 import streamlit as st
-from chromadb.api.models.Collection import Collection
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.embeddings import HuggingFaceEmbeddings
 from user_interaction_handlers import (
     handle_pdf_upload,
     handle_clear_database,
     handle_similarity_search,
     handle_get_list_of_files)
+from loaders import load_chroma_client,load_chroma_collection,load_model
 
 st.title("Query Writer GPT")
 
@@ -57,7 +56,7 @@ def configure_sidebar():
 
     # Button to clear database and its handler
     if st.sidebar.button("Clear Database"):
-        handle_clear_database()
+        handle_clear_database(chroma_client)
 
     return chunk_size_slider, chunk_overlap_slider, show_similarity_slider
 
@@ -102,18 +101,8 @@ def main():
                                      chroma_collection=chroma_collection)
 
 
-@st.cache_resource
-def load_model() -> HuggingFaceEmbeddings:
-    return HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-
-
-@st.cache_resource
-def load_chroma_collection() -> Collection:
-    chromadb_client = chromadb.HttpClient(host="chroma", port="8000")
-    return chromadb_client.get_or_create_collection(name="index")
-
-
 if __name__ == '__main__':
     embeddings = load_model()
-    chroma_collection = load_chroma_collection()
+    chroma_client = load_chroma_client()
+    chroma_collection = load_chroma_collection(chroma_client)
     main()

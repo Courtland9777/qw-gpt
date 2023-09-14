@@ -1,7 +1,8 @@
 import logging
 from typing import Optional, List
+
+from chromadb import QueryResult
 from chromadb.api.models.Collection import Collection
-from chromadb.api.types import QueryResult
 logging.basicConfig(level=logging.INFO)
 
 

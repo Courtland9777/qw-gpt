@@ -21,20 +21,25 @@ Dependencies:
 
 import logging
 
-from chromadb.api.models.Collection import Collection
+from chromadb import API
+from chromadb.api.models import Collection
 import streamlit as st
 import os
 
 from similarity_search import similarity_search
 from langchain.document_loaders import PyPDFLoader
 from langchain.embeddings import HuggingFaceEmbeddings
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain.vectorstores import Chroma
+from PyPDF2 import PdfReader
+from langchain.docstore.document import Document
 from pathlib import Path
 from typing import Optional, List
 
 logging.basicConfig(level=logging.INFO)
 
 
-def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter,
+def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: RecursiveCharacterTextSplitter,
                       uploaded_pdf, chroma_collection: Collection):
     """
     Handle PDF upload, process the text, and add it to the Chroma database.
@@ -49,7 +54,7 @@ def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter,
         None
     """
 
-    directory_path = "./source_documents"
+    directory_path = "app/src/source_documents"
     file_path = Path(f"{directory_path}/{uploaded_pdf.name}")
     if os.path.exists(file_path):
         st.write(f"File {uploaded_pdf.name} already exists.")
@@ -60,9 +65,14 @@ def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter,
         file.write(uploaded_pdf.read())
         file.close()
 
+    id_list = []
     loader = PyPDFLoader(str(file_path))
     docs = loader.load_and_split(text_splitter)
-    chroma_collection.add(documents=docs, embeddings=embeddings)
+
+    for i in range(0, len(docs)):
+        id_list.append(uploaded_pdf.name + str(i))
+    Chroma.from_documents(documents=docs, embedding=embeddings,
+                          collection_name="index")
 
     st.write(f"File {uploaded_pdf.name} processed and added to the database!")
 
@@ -126,7 +136,7 @@ def clear_directory(directory_path: Path):
                 remove_directory_recursive(item)
 
 
-def handle_clear_database():
+def handle_clear_database(chroma_client: API):
     """
     Clear the database by deleting all the entries in the specified Chroma collection.
 
@@ -137,9 +147,9 @@ def handle_clear_database():
     """
 
     try:
-        logging.info('User confirmed to clear the database.')
-        clear_directory(Path('./src/source_documents'))
-        clear_directory(Path('./src/db'))
+        logging.info('Clearing the database.')
+        clear_directory(Path('app/src/source_documents'))
+        chroma_client.reset()
         st.success('Database and source documents cleared.')
         logging.info('Successfully cleared the database and source documents.')
 
@@ -158,7 +168,7 @@ def handle_get_list_of_files():
         List[str]: A list of file names.
     """
 
-    directory_path = "./source_documents"
+    directory_path = "app/src/source_documents"
 
     # Check if the directory exists
     if not os.path.exists(directory_path):
@@ -176,5 +186,3 @@ def handle_get_list_of_files():
         st.info("List of files in the directory:")
         for file_name in file_names:
             st.write(file_name)
-
-# if __name__ == '__main__':
