@@ -1,0 +1,39 @@
+# Ignore bytecode files
+src/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Ignore virtual environment and dependency files
+.venv/
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Ignore test directories and files
+../tests/
+*.test.py
+*.pytest_cache/
+
+# Ignore Git history and files
+.git/
+.gitignore
+tests/
+README.md
+Dockerfile
+
+# Ignore miscellaneous files
+.DS_Store
+.env
+*.swp
+*.swo
+./src/.streamlit
+
+# Ignore IDE-specific files
+# For VSCode
+.vscode/
+
+# For PyCharm
+.idea/
