@@ -265,3 +265,4 @@ src/!db/.gitkeep
 processed_files.txt
 .idea
 .vscode
+gitdiff.txt
