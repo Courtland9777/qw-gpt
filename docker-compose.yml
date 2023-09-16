@@ -30,6 +30,6 @@ services:
     ports:
       - "8000:8000"
     environment:
-      allow_reset: True
+      - allow_reset=True
 volumes:
   index_data:
