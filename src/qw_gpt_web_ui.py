@@ -26,7 +26,7 @@ from user_interaction_handlers import (
     handle_clear_database,
     handle_similarity_search,
     handle_get_list_of_files)
-from loaders import load_chroma_client,load_chroma_collection,load_model
+from loaders import load_chroma_client, get_or_create_index_collection, load_huggingface_model
 
 st.title("Query Writer GPT")
 
@@ -84,7 +84,9 @@ def main():
     if uploaded_pdf is not None and st.session_state.uploaded_file != uploaded_pdf:
         st.session_state.uploaded_file = uploaded_pdf
         # Handle PDF upload and ingestion
-        handle_pdf_upload(embeddings, text_splitter, uploaded_pdf, chroma_collection)
+        handle_pdf_upload(embeddings=embeddings, text_splitter=text_splitter,
+                          uploaded_pdf=uploaded_pdf, collection_name="index",
+                          chroma_client=chroma_client)
 
     # Similarity Search Section
     st.header("2. Similarity Search")
@@ -95,14 +97,20 @@ def main():
 
         if submit_button:
             # Handle similarity search and display
-            handle_similarity_search(show_similarity=show_similarity,
-                                     query=query,
-                                     k=k,
-                                     chroma_collection=chroma_collection)
+            results = handle_similarity_search(show_similarity=show_similarity,
+                                               query=query,
+                                               k=k,
+                                               chroma_client=chroma_client,
+                                               collection_name="index",
+                                               embeddings=embeddings)
+            st.markdown("### Similarity Search Results")
+            for i, result in enumerate(results):
+                st.markdown("---")
+                formatted_result = result.replace('\n', '<br/>')
+                st.markdown(f"<font size=4>{formatted_result}</font>", unsafe_allow_html=True)
 
 
 if __name__ == '__main__':
-    embeddings = load_model()
+    embeddings = load_huggingface_model()
     chroma_client = load_chroma_client()
-    chroma_collection = load_chroma_collection(chroma_client)
     main()
