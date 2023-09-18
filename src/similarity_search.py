@@ -1,12 +1,18 @@
 import logging
 from typing import Optional, List
 
-from chromadb import QueryResult
+from chromadb import QueryResult, Documents
+from chromadb.api import API
 from chromadb.api.models.Collection import Collection
+
+from langchain.embeddings import HuggingFaceEmbeddings
+from langchain.schema import Document
+from langchain.vectorstores import Chroma
+
 logging.basicConfig(level=logging.INFO)
 
 
-def format_results(query_results: QueryResult, show_similarity: bool) -> List[str]:
+def format_results(query_results: list[Document], show_similarity: bool) -> List[str]:
     """Format the search results for improved readability."""
 
     results = []
@@ -22,19 +28,27 @@ def format_results(query_results: QueryResult, show_similarity: bool) -> List[st
     return results
 
 
-def similarity_search(prompt: str, show_similarity: bool, num_results: int, chroma_collection: Collection) \
+def similarity_search(prompt: str, show_similarity: bool, num_results: int, chroma_client: API, collection_name: str,
+                      embeddings: HuggingFaceEmbeddings) \
         -> Optional[List[str]]:
     """
-    Run a similarity search on the given query and print the results.
+    Run a similarity search using a given query and retrieve the results.
+
     Args:
         prompt (str): The query string for the similarity search.
-        show_similarity (bool): Flag to determine if similarity scores should be displayed in the results.
+        show_similarity (bool): Flag to determine whether to display similarity scores in the results.
         num_results (int): Number of top similarity results to fetch.
-        chroma_collection (Collection): The Chroma database collection.
+        chroma_client (API): The Chroma database client.
+        collection_name (str): The name of the collection in the Chroma database.
+        embeddings (HuggingFaceEmbeddings): The embeddings model to use for similarity calculation.
+
+    Returns:
+        Optional[List[str]]: A list of top matching results as strings, or None if no results are found.
     """
 
     try:
-        query_results: QueryResult = chroma_collection.query(query_texts=prompt, n_results=num_results)
+        db = Chroma(client=chroma_client, collection_name=collection_name, embedding_function=embeddings)
+        query_results: list[Document] = db.similarity_search(query=prompt, k=num_results)
     except Exception as e:
         logging.error(f"Error during similarity search: {str(e)}")
         return

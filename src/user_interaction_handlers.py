@@ -21,18 +21,19 @@ Dependencies:
 
 import logging
 
-from chromadb import API
+from chromadb.api import API
 from chromadb.api.models import Collection
 import streamlit as st
 import os
+
+from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from similarity_search import similarity_search
 from langchain.document_loaders import PyPDFLoader
 from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.vectorstores import Chroma
-from PyPDF2 import PdfReader
-from langchain.docstore.document import Document
+
 from pathlib import Path
 from typing import Optional, List
 
@@ -40,15 +41,16 @@ logging.basicConfig(level=logging.INFO)
 
 
 def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: RecursiveCharacterTextSplitter,
-                      uploaded_pdf, chroma_collection: Collection):
+                      uploaded_pdf: UploadedFile, collection_name: str, chroma_client: API):
     """
     Handle PDF upload, process the text, and add it to the Chroma database.
 
     Args:
         embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
         text_splitter: A text splitting utility.
-        chroma_collection (Collection): The Chroma database collection.
         uploaded_pdf: The uploaded PDF file.
+        collection_name (str): The name of the collection in the Chroma database.
+        chroma_client (API): The Chroma database client.
 
     Returns:
         None
@@ -65,19 +67,17 @@ def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: Recursiv
         file.write(uploaded_pdf.read())
         file.close()
 
-    id_list = []
     loader = PyPDFLoader(str(file_path))
     docs = loader.load_and_split(text_splitter)
 
-    for i in range(0, len(docs)):
-        id_list.append(uploaded_pdf.name + str(i))
-    Chroma.from_documents(documents=docs, embedding=embeddings,
-                          collection_name="index")
+    Chroma.from_documents(documents=docs, embedding=embeddings, collection_name=collection_name, client=chroma_client)
 
     st.write(f"File {uploaded_pdf.name} processed and added to the database!")
 
 
-def handle_similarity_search(show_similarity, query, k, chroma_collection: Collection) -> Optional[List[str]]:
+def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_client: API,
+                             collection_name: str, embeddings: HuggingFaceEmbeddings) \
+        -> Optional[List[str]]:
     """
     Perform a similarity search on the Chroma database using the given query and parameters.
 
@@ -85,7 +85,9 @@ def handle_similarity_search(show_similarity, query, k, chroma_collection: Colle
         show_similarity (bool): Whether to show similarity scores.
         query (str): The text query for the similarity search.
         k (int): The number of top results to retrieve.
-        chroma_collection (Collection): The Chroma database collection.
+        chroma_client (API): The Chroma database client.
+        collection_name (str): The name of the collection in the Chroma database.
+        embeddings (HuggingFaceEmbeddings): The embeddings model to use for similarity calculation.
 
     Returns:
         List[Tuple[str, float]]: A list of tuples containing the matched document IDs and their similarity scores.
@@ -95,7 +97,9 @@ def handle_similarity_search(show_similarity, query, k, chroma_collection: Colle
     return similarity_search(prompt=query,
                              show_similarity=show_similarity,
                              num_results=k,
-                             chroma_collection=chroma_collection)
+                             chroma_client=chroma_client,
+                             collection_name=collection_name,
+                             embeddings=embeddings)
 
 
 def remove_directory_recursive(directory: Path):
