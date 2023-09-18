@@ -20,22 +20,19 @@ Dependencies:
 """
 
 import logging
-
-from chromadb.api import API
-from chromadb.api.models import Collection
-import streamlit as st
 import os
+from pathlib import Path
+from typing import Optional, List
 
-from streamlit.runtime.uploaded_file_manager import UploadedFile
-
-from similarity_search import similarity_search
+import streamlit as st
+from chromadb.api import API
 from langchain.document_loaders import PyPDFLoader
 from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.vectorstores import Chroma
+from streamlit.runtime.uploaded_file_manager import UploadedFile
 
-from pathlib import Path
-from typing import Optional, List
+from similarity_search import similarity_search
 
 logging.basicConfig(level=logging.INFO)
 
@@ -176,7 +173,8 @@ def handle_get_list_of_files():
 
     # Check if the directory exists
     if not os.path.exists(directory_path):
-        st.warning(f"The directory {directory_path} does not exist.")
+        os.makedirs(directory_path)
+        st.info("No files found in the directory.")
         return
 
     # List all PDF files in the directory

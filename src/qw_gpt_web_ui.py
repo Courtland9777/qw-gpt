@@ -26,7 +26,7 @@ from user_interaction_handlers import (
     handle_clear_database,
     handle_similarity_search,
     handle_get_list_of_files)
-from loaders import load_chroma_client, get_or_create_index_collection, load_huggingface_model
+from loaders import load_chroma_client, load_huggingface_model
 
 st.title("Query Writer GPT")
 
