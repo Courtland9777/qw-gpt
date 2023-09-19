@@ -36,7 +36,7 @@ def load_chroma_client() -> API:
 
 
 @st.cache_resource
-def load_chroma_db(chroma_client: API, collection_name: str, embeddings: HuggingFaceEmbeddings) -> Chroma:
+def load_chroma_db(_chroma_client: API, collection_name: str, _embeddings: HuggingFaceEmbeddings) -> Chroma:
     """
     Load a Chroma database.
 
@@ -55,7 +55,7 @@ def load_chroma_db(chroma_client: API, collection_name: str, embeddings: Hugging
             "collection_name": collection_name
         })
 
-        chroma_db = Chroma(client=chroma_client, collection_name=collection_name, embedding_function=embeddings)
+        chroma_db = Chroma(client=_chroma_client, collection_name=collection_name, embedding_function=_embeddings)
 
         logging.debug({
             "message": "Successfully loaded Chroma database",

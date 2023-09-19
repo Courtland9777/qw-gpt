@@ -111,5 +111,5 @@ def main():
 if __name__ == '__main__':
     embeddings = load_huggingface_model()
     chroma_client = load_chroma_client()
-    chroma_db = load_chroma_db(chroma_client=chroma_client, collection_name="index", embeddings=embeddings)
+    chroma_db = load_chroma_db(_chroma_client=chroma_client, collection_name="index", _embeddings=embeddings)
     main()
