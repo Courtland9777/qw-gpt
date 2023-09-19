@@ -4,9 +4,9 @@ import logging
 import streamlit as st
 import chromadb
 from chromadb.api import API
-from chromadb.api.models import Collection
 
 from langchain.embeddings import HuggingFaceEmbeddings
+from langchain.vectorstores import Chroma
 
 logging.basicConfig(level=logging.INFO)
 
@@ -24,26 +24,6 @@ def load_huggingface_model(model_name: str = "all-MiniLM-L6-v2") -> HuggingFaceE
 
 
 @st.cache_resource
-def get_or_create_index_collection(_client: API, collection_name: str = "index") -> Collection:
-    """Load or create the Index collection.
-
-    Args:
-        _client (API): The API client.
-        collection_name (str): The name of the collection.
-
-    Returns:
-        Collection: The Index collection."""
-    if _client is None or not isinstance(_client, API):
-        raise ValueError("_client must be an instance of API")
-    logging.info(f"Executing get_or_create_index_collection for collection: {collection_name}")
-    try:
-        return _client.get_or_create_collection(name=collection_name)
-    except Exception as e:
-        st.error(f"Error occurred while getting or creating the collection: {e}")
-        return None
-
-
-@st.cache_resource
 def load_chroma_client() -> API:
     """Load the Chroma API client."""
     host = os.getenv("CHROMA_HOST", "chroma")
@@ -52,4 +32,42 @@ def load_chroma_client() -> API:
         return chromadb.HttpClient(host=host, port=port)
     except Exception as e:
         logging.error(f"Failed to connect to Chroma API: {e}")
+        raise
+
+
+@st.cache_resource
+def load_chroma_db(chroma_client: API, collection_name: str, embeddings: HuggingFaceEmbeddings) -> Chroma:
+    """
+    Load a Chroma database.
+
+    Parameters:
+    - chroma_client (API): The Chroma client to connect to the database.
+    - collection_name (str): The name of the collection in the database.
+    - embeddings (HuggingFaceEmbeddings): The embedding function to use.
+
+    Returns:
+    - Chroma: The loaded Chroma database.
+    """
+    try:
+        # Load Chroma database
+        logging.debug({
+            "message": "Starting to load Chroma database",
+            "collection_name": collection_name
+        })
+
+        chroma_db = Chroma(client=chroma_client, collection_name=collection_name, embedding_function=embeddings)
+
+        logging.debug({
+            "message": "Successfully loaded Chroma database",
+            "collection_name": collection_name
+        })
+
+        return chroma_db
+
+    except (TypeError, ValueError) as e:
+        logging.exception("An error occurred while loading the Chroma database: %s", str(e))
+        raise
+
+    except Exception as e:
+        logging.error("An error occurred while loading the Chroma database: %s", str(e), exc_info=True)
         raise

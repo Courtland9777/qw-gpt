@@ -72,8 +72,7 @@ def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: Recursiv
     st.write(f"File {uploaded_pdf.name} processed and added to the database!")
 
 
-def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_client: API,
-                             collection_name: str, embeddings: HuggingFaceEmbeddings) \
+def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_db: Chroma) \
         -> Optional[List[str]]:
     """
     Perform a similarity search on the Chroma database using the given query and parameters.
@@ -82,9 +81,7 @@ def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_c
         show_similarity (bool): Whether to show similarity scores.
         query (str): The text query for the similarity search.
         k (int): The number of top results to retrieve.
-        chroma_client (API): The Chroma database client.
-        collection_name (str): The name of the collection in the Chroma database.
-        embeddings (HuggingFaceEmbeddings): The embeddings model to use for similarity calculation.
+        chroma_db (Chroma): An instance of the Chroma class representing the database to search in.
 
     Returns:
         List[Tuple[str, float]]: A list of tuples containing the matched document IDs and their similarity scores.
@@ -94,9 +91,7 @@ def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_c
     return similarity_search(prompt=query,
                              show_similarity=show_similarity,
                              num_results=k,
-                             chroma_client=chroma_client,
-                             collection_name=collection_name,
-                             embeddings=embeddings)
+                             chroma_db=chroma_db)
 
 
 def remove_directory_recursive(directory: Path):

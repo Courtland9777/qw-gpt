@@ -26,7 +26,7 @@ from user_interaction_handlers import (
     handle_clear_database,
     handle_similarity_search,
     handle_get_list_of_files)
-from loaders import load_chroma_client, load_huggingface_model
+from loaders import load_chroma_client, load_huggingface_model, load_chroma_db
 
 st.title("Query Writer GPT")
 
@@ -74,7 +74,7 @@ def main():
 
     # File Upload Section
     st.header("1. Upload and Ingest PDF")
-    uploaded_pdf = st.file_uploader("Add file to source documents", type=["pdf"])
+    uploaded_pdf = st.file_uploader("Add file to source documents", type=["pdf"], key="uniquekey")
 
     # Initialize the session state for uploaded file if it doesn't exist
     if 'uploaded_file' not in st.session_state:
@@ -100,9 +100,7 @@ def main():
             results = handle_similarity_search(show_similarity=show_similarity,
                                                query=query,
                                                k=k,
-                                               chroma_client=chroma_client,
-                                               collection_name="index",
-                                               embeddings=embeddings)
+                                               chroma_db=chroma_db)
             st.markdown("### Similarity Search Results")
             for i, result in enumerate(results):
                 st.markdown("---")
@@ -113,4 +111,5 @@ def main():
 if __name__ == '__main__':
     embeddings = load_huggingface_model()
     chroma_client = load_chroma_client()
+    chroma_db = load_chroma_db(chroma_client=chroma_client, collection_name="index", embeddings=embeddings)
     main()

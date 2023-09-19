@@ -1,8 +1,6 @@
 import logging
 from typing import Optional, List, Tuple
 
-from chromadb.api import API
-from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.schema import Document
 from langchain.vectorstores import Chroma
 
@@ -38,8 +36,7 @@ def format_results_with_score(query_results: List[Tuple[Document, float]]) -> Li
     return results
 
 
-def similarity_search(prompt: str, show_similarity: bool, num_results: int, chroma_client: API, collection_name: str,
-                      embeddings: HuggingFaceEmbeddings) \
+def similarity_search(prompt: str, show_similarity: bool, num_results: int, chroma_db: Chroma) \
         -> Optional[List[str]]:
     """
     Run a similarity search using a given query and retrieve the results.
@@ -48,25 +45,21 @@ def similarity_search(prompt: str, show_similarity: bool, num_results: int, chro
         prompt (str): The query string for the similarity search.
         show_similarity (bool): Flag to determine whether to display similarity scores in the results.
         num_results (int): Number of top similarity results to fetch.
-        chroma_client (API): The Chroma database client.
-        collection_name (str): The name of the collection in the Chroma database.
-        embeddings (HuggingFaceEmbeddings): The embeddings model to use for similarity calculation.
+        chroma_db (Chroma): An instance of the Chroma class representing the database to search in.
 
     Returns:
         Optional[List[str]]: A list of top matching results as strings, or None if no results are found.
     """
 
     try:
-        db = Chroma(client=chroma_client, collection_name=collection_name, embedding_function=embeddings)
-
         if show_similarity:
-            query_results = db.similarity_search_with_score(query=prompt, k=num_results)
+            query_results = chroma_db.similarity_search_with_score(query=prompt, k=num_results)
             if not query_results:
                 logging.info(f"No results found for query: {prompt}")
                 return
             return format_results_with_score(query_results)
         else:
-            query_results = db.similarity_search(query=prompt, k=num_results)
+            query_results = chroma_db.similarity_search(query=prompt, k=num_results)
             if not query_results:
                 logging.info(f"No results found for query: {prompt}")
                 return
