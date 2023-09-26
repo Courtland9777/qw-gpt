@@ -169,10 +169,10 @@ def handle_get_list_of_files() -> list[str]:
 
     try:
         # Create the directory if it doesn't exist
-        os.makedirs(directory_path, exist_ok=True)
+        Path(directory_path).mkdir(parents=True, exist_ok=True)
 
         # List all PDF files in the directory
         return glob.glob(os.path.join(directory_path, '*.pdf'))
-    except (PermissionError, FileNotFoundError) as e:
-        print(f"Error occurred while retrieving the list of files: {e}")
+    except OSError as e:
+        logging.error(f"Error occurred while retrieving the list of files: {e}")
         return []
