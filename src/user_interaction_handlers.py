@@ -21,6 +21,7 @@ Dependencies:
 
 import logging
 import os
+import glob
 from pathlib import Path
 from typing import Optional, List
 
@@ -154,7 +155,7 @@ def handle_clear_database(chroma_client: API):
         logging.error(f'An error occurred while clearing the database: {e}')
 
 
-def handle_get_list_of_files():
+def handle_get_list_of_files() -> list[str]:
     """
     Retrieve and display a list of all the files currently stored in the database.
 
@@ -166,20 +167,12 @@ def handle_get_list_of_files():
 
     directory_path = "app/src/source_documents"
 
-    # Check if the directory exists
-    if not os.path.exists(directory_path):
-        os.makedirs(directory_path)
-        st.info("No files found in the directory.")
-        return
+    try:
+        # Create the directory if it doesn't exist
+        os.makedirs(directory_path, exist_ok=True)
 
-    # List all PDF files in the directory
-    file_names = [f for f in os.listdir(directory_path)
-                  if os.path.isfile(os.path.join(directory_path, f)) and f.lower().endswith('.pdf')]
-
-    # Display the list to the user
-    if len(file_names) == 0:
-        st.info("No files found in the directory.")
-    else:
-        st.info("List of files in the directory:")
-        for file_name in file_names:
-            st.write(file_name)
+        # List all PDF files in the directory
+        return glob.glob(os.path.join(directory_path, '*.pdf'))
+    except (PermissionError, FileNotFoundError) as e:
+        print(f"Error occurred while retrieving the list of files: {e}")
+        return []

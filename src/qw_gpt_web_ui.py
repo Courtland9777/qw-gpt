@@ -52,7 +52,14 @@ def configure_sidebar():
 
     # Button to list uploaded files and its handler
     if st.sidebar.button("List Uploaded Files"):
-        handle_get_list_of_files()
+        file_names = handle_get_list_of_files()
+
+        if not file_names:
+            st.info("No files found in the directory.")
+        else:
+            st.info("List of files in the directory:")
+            for file_name in file_names:
+                st.write(file_name)
 
     # Button to clear database and its handler
     if st.sidebar.button("Clear Database"):

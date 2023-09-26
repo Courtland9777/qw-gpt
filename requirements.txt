@@ -1,7 +1,7 @@
-langchain==0.0.292
-streamlit==1.26.0
-pytest==7.4.0
-pypdf2==3.0.1
+langchain
+streamlit
+pytest
+pypdf2
 sentence_transformers
 pypdf
-chromadb==0.4.10
+chromadb
