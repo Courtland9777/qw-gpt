@@ -18,6 +18,7 @@ Dependencies:
 
 """
 
+
 import streamlit as st
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -26,6 +27,7 @@ from user_interaction_handlers import (
     handle_clear_database,
     handle_similarity_search,
     handle_get_list_of_files)
+from pathlib import Path
 from loaders import load_chroma_client, load_huggingface_model, load_chroma_db
 
 st.title("Query Writer GPT")
@@ -52,14 +54,14 @@ def configure_sidebar():
 
     # Button to list uploaded files and its handler
     if st.sidebar.button("List Uploaded Files"):
-        file_names = handle_get_list_of_files()
+        file_names = handle_get_list_of_files(directory_path=directory_path, file_extension="pdf")
 
         if not file_names:
             st.info("No files found in the directory.")
         else:
             st.info("List of files in the directory:")
             for file_name in file_names:
-                st.write(file_name)
+                st.write(file_name.name)
 
     # Button to clear database and its handler
     if st.sidebar.button("Clear Database"):
@@ -119,4 +121,7 @@ if __name__ == '__main__':
     embeddings = load_huggingface_model()
     chroma_client = load_chroma_client()
     chroma_db = load_chroma_db(_chroma_client=chroma_client, collection_name="index", _embeddings=embeddings)
+    directory_path: Path = Path("app/src/source_documents")
+    # Create the directory if it doesn't exist
+    directory_path.mkdir(parents=True, exist_ok=True)
     main()

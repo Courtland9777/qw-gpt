@@ -155,24 +155,20 @@ def handle_clear_database(chroma_client: API):
         logging.error(f'An error occurred while clearing the database: {e}')
 
 
-def handle_get_list_of_files() -> list[str]:
+def handle_get_list_of_files(directory_path: Path, file_extension: str) -> list[Path] | None:
     """
     Retrieve and display a list of all the files currently stored in the database.
 
     Args:
-
+        directory_path (Path): The path to the directory where the files are stored.
+        file_extension (str): The extension of the files to be retrieved.
     Returns:
         List[str]: A list of file names.
     """
 
-    directory_path = "app/src/source_documents"
-
     try:
-        # Create the directory if it doesn't exist
-        Path(directory_path).mkdir(parents=True, exist_ok=True)
-
         # List all PDF files in the directory
-        return glob.glob(os.path.join(directory_path, '*.pdf'))
+        return list(directory_path.glob(f"*.{file_extension}"))
     except OSError as e:
         logging.error(f"Error occurred while retrieving the list of files: {e}")
-        return []
+        return None
