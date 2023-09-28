@@ -95,7 +95,7 @@ def main():
         # Handle PDF upload and ingestion
         handle_pdf_upload(embeddings=embeddings, text_splitter=text_splitter,
                           uploaded_pdf=uploaded_pdf, collection_name="index",
-                          chroma_client=chroma_client)
+                          chroma_client=chroma_client, directory_path=directory_path)
 
     # Similarity Search Section
     st.header("2. Similarity Search")

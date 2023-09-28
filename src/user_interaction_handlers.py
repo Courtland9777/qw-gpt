@@ -21,7 +21,6 @@ Dependencies:
 
 import logging
 import os
-import glob
 from pathlib import Path
 from typing import Optional, List
 
@@ -39,11 +38,12 @@ logging.basicConfig(level=logging.INFO)
 
 
 def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: RecursiveCharacterTextSplitter,
-                      uploaded_pdf: UploadedFile, collection_name: str, chroma_client: API):
+                      uploaded_pdf: UploadedFile, collection_name: str, chroma_client: API, directory_path: Path):
     """
     Handle PDF upload, process the text, and add it to the Chroma database.
 
     Args:
+        directory_path (Path): The path to the directory where the files are stored.
         embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
         text_splitter: A text splitting utility.
         uploaded_pdf: The uploaded PDF file.
@@ -54,7 +54,6 @@ def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: Recursiv
         None
     """
 
-    directory_path = "app/src/source_documents"
     file_path = Path(f"{directory_path}/{uploaded_pdf.name}")
     if os.path.exists(file_path):
         st.write(f"File {uploaded_pdf.name} already exists.")
