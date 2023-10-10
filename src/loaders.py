@@ -4,11 +4,35 @@ import logging
 import streamlit as st
 import chromadb
 from chromadb.api import API
+from chromadb.api.models import Collection
 
 from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.vectorstores import Chroma
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 logging.basicConfig(level=logging.INFO)
+
+
+@st.cache_resource
+def load_recursive_text_splitter(chunk_size: int = 500, chunk_overlap: int = 50) -> RecursiveCharacterTextSplitter:
+    """
+    Load a RecursiveCharacterTextSplitter object.
+
+    Parameters:
+        chunk_size (int): The size of each chunk in characters.
+        chunk_overlap (int): The overlap between consecutive chunks in characters.
+
+    Returns:
+        RecursiveCharacterTextSplitter: The loaded RecursiveCharacterTextSplitter object.
+    """
+    # Validate input parameters
+    if not isinstance(chunk_size, int) or not isinstance(chunk_overlap, int):
+        raise ValueError("chunk_size and chunk_overlap must be positive integers.")
+    if chunk_size <= 0 or chunk_overlap <= 0:
+        raise ValueError("chunk_size and chunk_overlap must be positive integers.")
+    if chunk_size <= chunk_overlap:
+        raise ValueError("chunk_size must be greater than chunk_overlap.")
+    
+    return RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
 
 
 @st.cache_resource
@@ -20,13 +44,13 @@ def load_huggingface_model(model_name: str = "all-MiniLM-L6-v2") -> HuggingFaceE
         logging.info("HuggingFace model loaded successfully.")
         return model
     except Exception as e:
-        st.error(f"Error loading the model: {str(e)}")
+        raise Exception(f"Error loading the model: {str(e)}")
 
 
 @st.cache_resource
 def load_chroma_client() -> API:
     """Load the Chroma API client."""
-    host = os.getenv("CHROMA_HOST", "chroma")
+    host = os.getenv("CHROMA_HOST", "localhost")
     port = os.getenv("CHROMA_PORT", "8000")
     try:
         return chromadb.HttpClient(host=host, port=port)
@@ -36,38 +60,21 @@ def load_chroma_client() -> API:
 
 
 @st.cache_resource
-def load_chroma_db(_chroma_client: API, collection_name: str, _embeddings: HuggingFaceEmbeddings) -> Chroma:
-    """
-    Load a Chroma database.
+def get_or_create_index_collection(collection_name: str = "index") -> Collection:
+    """Load or create the Index collection.
 
-    Parameters:
-    - chroma_client (API): The Chroma client to connect to the database.
-    - collection_name (str): The name of the collection in the database.
-    - embeddings (HuggingFaceEmbeddings): The embedding function to use.
+    Args:
+        #client (API): The API client.
+        collection_name (str): The name of the collection.
 
     Returns:
-    - Chroma: The loaded Chroma database.
-    """
+        Collection: The Index collection."""
+    client: API = load_chroma_client()
+    if client is None or not isinstance(client, API):
+        raise ValueError("_client must be an instance of API")
+    logging.info(f"Executing get_or_create_index_collection for collection: {collection_name}")
     try:
-        # Load Chroma database
-        logging.debug({
-            "message": "Starting to load Chroma database",
-            "collection_name": collection_name
-        })
-
-        chroma_db = Chroma(client=_chroma_client, collection_name=collection_name, embedding_function=_embeddings)
-
-        logging.debug({
-            "message": "Successfully loaded Chroma database",
-            "collection_name": collection_name
-        })
-
-        return chroma_db
-
-    except (TypeError, ValueError) as e:
-        logging.exception("An error occurred while loading the Chroma database: %s", str(e))
-        raise
-
+        return client.get_or_create_collection(name=collection_name)
     except Exception as e:
-        logging.error("An error occurred while loading the Chroma database: %s", str(e), exc_info=True)
-        raise
+        st.error(f"Error occurred while getting or creating the collection: {e}")
+        return None

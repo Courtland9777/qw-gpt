@@ -18,22 +18,23 @@ Dependencies:
 
 """
 
-
 import streamlit as st
+from chromadb.api.models import Collection
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter
 from user_interaction_handlers import (
     handle_pdf_upload,
     handle_clear_database,
     handle_similarity_search,
-    handle_get_list_of_files)
+    handle_get_list_of_files,
+    remove_file_from_db)
 from pathlib import Path
-from loaders import load_chroma_client, load_huggingface_model, load_chroma_db
+from loaders import load_chroma_client, load_huggingface_model, get_or_create_index_collection
+
 
 st.title("Query Writer GPT")
 
 
-def configure_sidebar():
+def configure_sidebar(option: str):
     """
     Configure the sidebar for user input and return the configurations.
 
@@ -52,38 +53,46 @@ def configure_sidebar():
     # Checkbox for showing similarity numbers
     show_similarity_slider = st.sidebar.checkbox("Show similarity numbers", value=False)
 
-    # Button to list uploaded files and its handler
-    if st.sidebar.button("List Uploaded Files"):
-        file_names = handle_get_list_of_files(directory_path=directory_path, file_extension="pdf")
-
-        if not file_names:
-            st.info("No files found in the directory.")
-        else:
-            st.info("List of files in the directory:")
-            for file_name in file_names:
-                st.write(file_name.name)
-
     # Button to clear database and its handler
     if st.sidebar.button("Clear Database"):
-        handle_clear_database(chroma_client)
+        clear_db_response = handle_clear_database()
+        st.write(clear_db_response)
 
     return chunk_size_slider, chunk_overlap_slider, show_similarity_slider
+
+
+def file_names():
+    return handle_get_list_of_files()
 
 
 def main():
     """
     Main function to handle the Streamlit UI logic.
     """
+    if "select_box" not in st.session_state:
+        st.session_state.options = file_names()
 
+    option = ""
     # Sidebar Configuration
-    chunk_size, chunk_overlap, show_similarity = configure_sidebar()
+    chunk_size, chunk_overlap, show_similarity = configure_sidebar(option)
 
-    # Initialize the text splitter
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    if not file_names:
+        st.info("No files found in the database.")
+    else:
+        option = st.selectbox(label="Files in Database", key="select_box", index=0, options=st.session_state.options,
+                              placeholder="Select...")
+        # for file_name in file_names:
+        #    st.write(file_name)
+
+    if st.button("Remove Selected File from Database"):
+        if not option == "":
+            result = remove_file_from_db(option)
+            st.session_state.options = file_names()
+            st.write(result)
 
     # File Upload Section
-    st.header("1. Upload and Ingest PDF")
-    uploaded_pdf = st.file_uploader("Add file to source documents", type=["pdf"], key="uniquekey")
+    st.header("Add PDF to Database")
+    uploaded_pdf = st.file_uploader("Add file to source documents", type=["pdf"], key="unique_key")
 
     # Initialize the session state for uploaded file if it doesn't exist
     if 'uploaded_file' not in st.session_state:
@@ -93,12 +102,13 @@ def main():
     if uploaded_pdf is not None and st.session_state.uploaded_file != uploaded_pdf:
         st.session_state.uploaded_file = uploaded_pdf
         # Handle PDF upload and ingestion
-        handle_pdf_upload(embeddings=embeddings, text_splitter=text_splitter,
-                          uploaded_pdf=uploaded_pdf, collection_name="index",
-                          chroma_client=chroma_client, directory_path=directory_path)
+        upload_response = handle_pdf_upload(chunk_size, chunk_overlap,
+                                            uploaded_pdf=uploaded_pdf)
+        st.session_state.options = file_names()
+        st.write(upload_response)
 
     # Similarity Search Section
-    st.header("2. Similarity Search")
+    st.header("Similarity Search")
     with st.form(key='similarity_search_form'):
         query = st.text_input("Enter your query:")
         k = st.slider("Number of results:", min_value=1, max_value=20, value=5)
@@ -108,20 +118,16 @@ def main():
             # Handle similarity search and display
             results = handle_similarity_search(show_similarity=show_similarity,
                                                query=query,
-                                               k=k,
-                                               chroma_db=chroma_db)
-            st.markdown("### Similarity Search Results")
-            for i, result in enumerate(results):
-                st.markdown("---")
-                formatted_result = result.replace('\n', '<br/>')
-                st.markdown(f"<font size=4>{formatted_result}</font>", unsafe_allow_html=True)
+                                               k=k)
+            if results is not None:
+                st.markdown("### Similarity Search Results")
+                for i, result in enumerate(results):
+                    st.markdown("---")
+                    formatted_result = result.replace('\n', '<br/>')
+                    st.markdown(f"<font size=4>{formatted_result}</font>", unsafe_allow_html=True)
 
 
 if __name__ == '__main__':
     embeddings = load_huggingface_model()
-    chroma_client = load_chroma_client()
-    chroma_db = load_chroma_db(_chroma_client=chroma_client, collection_name="index", _embeddings=embeddings)
-    directory_path: Path = Path("app/src/source_documents")
-    # Create the directory if it doesn't exist
-    directory_path.mkdir(parents=True, exist_ok=True)
+    chroma_collection: Collection = get_or_create_index_collection()
     main()
