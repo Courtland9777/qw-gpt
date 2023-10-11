@@ -21,7 +21,6 @@ Dependencies:
 
 import logging
 import uuid
-from pathlib import Path
 from typing import Optional, List, Iterator
 import loaders
 
@@ -152,68 +151,6 @@ def remove_file_from_db(file_name: str) -> str:
     except Exception as e:
         logging.error(f"Error during file removal: {str(e)}")
         return "Error during file removal."
-
-
-def remove_directory_recursive(directory: Path):
-    """
-    Remove a directory and all its contents recursively.
-
-    Args:
-        directory (Path): The directory to remove.
-
-    Returns:
-        None
-    """
-
-    for child in directory.iterdir():
-        if child.is_file():
-            child.unlink()
-        elif child.is_dir():
-            remove_directory_recursive(child)
-    directory.rmdir()
-
-
-def clear_directory(directory_path: Path):
-    """
-    Clear the contents of a directory without deleting the directory itself.
-
-    Args:
-        directory_path (Path): The directory to clear.
-
-    Returns:
-        None
-    """
-
-    for item in directory_path.iterdir():
-        if not item.name.startswith('.git'):
-            if item.is_file():
-                item.unlink()
-            elif item.is_dir():
-                remove_directory_recursive(item)
-
-
-def handle_clear_database() -> str:
-    """
-    Clear the database by deleting all the entries in the specified Chroma collection.
-
-    Args:
-
-    Returns:
-        None
-    """
-
-    try:
-        chroma_client = loaders.load_chroma_client()
-        logging.debug('Clearing the database.')
-        clear_directory(Path('app/src/source_documents'))
-        chroma_client.reset()
-        loaders.get_or_create_index_collection()
-        logging.debug('Successfully cleared the database and source documents.')
-        return 'Database and source documents cleared.'
-
-    except Exception as e:
-        logging.error(f'An error occurred while clearing the database: {e}')
-        return f'An error occurred: {e}'
 
 
 def handle_get_list_of_files() -> set[str] | None:

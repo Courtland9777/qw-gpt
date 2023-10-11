@@ -23,7 +23,6 @@ from chromadb.api.models import Collection
 
 from user_interaction_handlers import (
     handle_pdf_upload,
-    handle_clear_database,
     handle_similarity_search,
     handle_get_list_of_files,
     remove_file_from_db)
@@ -51,11 +50,6 @@ def configure_sidebar():
 
     # Checkbox for showing similarity numbers
     show_similarity_slider = st.sidebar.checkbox("Show similarity numbers", value=False)
-
-    # Button to clear database and its handler
-    if st.sidebar.button("Clear Database"):
-        clear_db_response = handle_clear_database()
-        st.write(clear_db_response)
 
     return chunk_size_slider, chunk_overlap_slider, show_similarity_slider
 
