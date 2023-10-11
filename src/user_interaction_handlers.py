@@ -20,7 +20,6 @@ Dependencies:
 """
 
 import logging
-import os
 import uuid
 from pathlib import Path
 from typing import Optional, List, Iterator
@@ -28,7 +27,6 @@ import loaders
 
 import pypdf
 from chromadb import QueryResult, GetResult
-from chromadb.api import API
 from chromadb.api.models.Collection import Collection
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from streamlit.runtime.uploaded_file_manager import UploadedFile

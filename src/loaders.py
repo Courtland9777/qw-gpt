@@ -6,7 +6,6 @@ import chromadb
 from chromadb.api import API
 from chromadb.api.models import Collection
 
-from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 logging.basicConfig(level=logging.INFO)
@@ -33,18 +32,6 @@ def load_recursive_text_splitter(chunk_size: int = 500, chunk_overlap: int = 50)
         raise ValueError("chunk_size must be greater than chunk_overlap.")
     
     return RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
-
-
-@st.cache_resource
-def load_huggingface_model(model_name: str = "all-MiniLM-L6-v2") -> HuggingFaceEmbeddings:
-    """Load and return the HuggingFace Embeddings model."""
-    try:
-        logging.info("Loading HuggingFace model...")
-        model = HuggingFaceEmbeddings(model_name=model_name)
-        logging.info("HuggingFace model loaded successfully.")
-        return model
-    except Exception as e:
-        raise Exception(f"Error loading the model: {str(e)}")
 
 
 @st.cache_resource

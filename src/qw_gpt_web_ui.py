@@ -27,14 +27,13 @@ from user_interaction_handlers import (
     handle_similarity_search,
     handle_get_list_of_files,
     remove_file_from_db)
-from pathlib import Path
-from loaders import load_chroma_client, load_huggingface_model, get_or_create_index_collection
+from loaders import get_or_create_index_collection
 
 
 st.title("Query Writer GPT")
 
 
-def configure_sidebar(option: str):
+def configure_sidebar():
     """
     Configure the sidebar for user input and return the configurations.
 
@@ -74,15 +73,13 @@ def main():
 
     option = ""
     # Sidebar Configuration
-    chunk_size, chunk_overlap, show_similarity = configure_sidebar(option)
+    chunk_size, chunk_overlap, show_similarity = configure_sidebar()
 
     if not file_names:
         st.info("No files found in the database.")
     else:
         option = st.selectbox(label="Files in Database", key="select_box", index=0, options=st.session_state.options,
                               placeholder="Select...")
-        # for file_name in file_names:
-        #    st.write(file_name)
 
     if st.button("Remove Selected File from Database"):
         if not option == "":
@@ -128,6 +125,5 @@ def main():
 
 
 if __name__ == '__main__':
-    embeddings = load_huggingface_model()
     chroma_collection: Collection = get_or_create_index_collection()
     main()
