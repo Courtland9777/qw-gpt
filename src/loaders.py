@@ -46,7 +46,7 @@ def load_chroma_client() -> API:
         raise
 
 
-@st.cache_data
+@st.cache_resource
 def get_or_create_index_collection(collection_name: str = "index") -> Collection:
     """Load or create the Index collection.
 
