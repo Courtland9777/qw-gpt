@@ -46,20 +46,19 @@ def load_chroma_client() -> API:
         raise
 
 
-@st.cache_resource
+@st.cache_data
 def get_or_create_index_collection(collection_name: str = "index") -> Collection:
     """Load or create the Index collection.
 
     Args:
-        #client (API): The API client.
         collection_name (str): The name of the collection.
 
     Returns:
         Collection: The Index collection."""
+    if not isinstance(collection_name, str) or not collection_name:
+        raise ValueError("Invalid collection_name. It must be a non-empty string.")
     client: API = load_chroma_client()
-    if client is None or not isinstance(client, API):
-        raise ValueError("_client must be an instance of API")
-    logging.info(f"Executing get_or_create_index_collection for collection: {collection_name}")
+    logging.debug(f"Executing get_or_create_index_collection for collection: {collection_name}")
     try:
         return client.get_or_create_collection(name=collection_name)
     except Exception as e:
