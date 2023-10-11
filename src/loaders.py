@@ -55,12 +55,12 @@ def get_or_create_index_collection(collection_name: str = "index") -> Collection
 
     Returns:
         Collection: The Index collection."""
-    if not isinstance(collection_name, str) or not collection_name:
+    if not collection_name or type(collection_name) is not str:
         raise ValueError("Invalid collection_name. It must be a non-empty string.")
     client: API = load_chroma_client()
     logging.debug(f"Executing get_or_create_index_collection for collection: {collection_name}")
     try:
         return client.get_or_create_collection(name=collection_name)
     except Exception as e:
-        st.error(f"Error occurred while getting or creating the collection: {e}")
+        st.exception(f"Error occurred while getting or creating the collection: {e}")
         return None
