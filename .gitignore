@@ -256,11 +256,6 @@ pip-selfcheck.json
 
 ### Project Files and Folders ###
 src/.streamlit
-src/source_documents/*
-src/!source_documents/.gitkeep
-src/db/*
-src/!db/.gitkeep
-processed_files.txt
 .idea
 .vscode
 gitdiff.txt

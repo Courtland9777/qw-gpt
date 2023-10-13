@@ -20,61 +20,106 @@ Dependencies:
 """
 
 import logging
-import os
-from pathlib import Path
-from typing import Optional, List
+import uuid
+from typing import Optional, List, Iterator
+import loaders
 
-import streamlit as st
-from chromadb.api import API
-from langchain.document_loaders import PyPDFLoader
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.vectorstores import Chroma
+import pypdf
+from chromadb import QueryResult, GetResult
+from chromadb.api.models.Collection import Collection
 from streamlit.runtime.uploaded_file_manager import UploadedFile
+from langchain.schema import Document
 
-from similarity_search import similarity_search
 
 logging.basicConfig(level=logging.INFO)
 
 
-def handle_pdf_upload(embeddings: HuggingFaceEmbeddings, text_splitter: RecursiveCharacterTextSplitter,
-                      uploaded_pdf: UploadedFile, collection_name: str, chroma_client: API):
+def pypdf_parser(uploaded_file: UploadedFile) -> Iterator[Document]:
     """
-    Handle PDF upload, process the text, and add it to the Chroma database.
+    Parse the uploaded file and return a single Document with concatenated text from all pages.
 
     Args:
-        embeddings (HuggingFaceEmbeddings): The Hugging Face embeddings model to use for similarity computation.
-        text_splitter: A text splitting utility.
-        uploaded_pdf: The uploaded PDF file.
-        collection_name (str): The name of the collection in the Chroma database.
-        chroma_client (API): The Chroma database client.
+        uploaded_file (UploadedFile): The uploaded PDF file that you want to parse.
+
+    Yields:
+        Document: A Document object containing the extracted text from each page of the PDF.
 
     Returns:
         None
     """
 
-    directory_path = "app/src/source_documents"
-    file_path = Path(f"{directory_path}/{uploaded_pdf.name}")
-    if os.path.exists(file_path):
-        st.write(f"File {uploaded_pdf.name} already exists.")
+    try:
+        pages = pypdf.PdfReader(uploaded_file).pages
+    except Exception as e:
+        logging.exception(f"Error parsing PDF file: {str(e)}")
         return
-    if not os.path.exists(directory_path):
-        os.makedirs(directory_path)
-    with open(file_path, "wb") as file:
-        file.write(uploaded_pdf.read())
-        file.close()
 
-    loader = PyPDFLoader(str(file_path))
-    docs = loader.load_and_split(text_splitter)
-
-    Chroma.from_documents(documents=docs, embedding=embeddings, collection_name=collection_name, client=chroma_client)
-
-    st.write(f"File {uploaded_pdf.name} processed and added to the database!")
+    for page in pages:
+        yield Document(
+            page_content=page.extract_text(),
+            metadata={"source": uploaded_file.name, "page": page.page_number},
+        )
 
 
-def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_client: API,
-                             collection_name: str, embeddings: HuggingFaceEmbeddings) \
-        -> Optional[List[str]]:
+def handle_pdf_upload(uploaded_pdf: UploadedFile) -> str:
+    """
+    Handle PDF upload, process the text, and add it to the Chroma database.
+
+    Args:
+        uploaded_pdf (UploadedFile): The uploaded PDF file that you want to process and add
+            to the Chroma database.
+
+    Returns:
+        None
+    """
+
+    ids = []
+    document_texts = []
+    document_metadatas = []
+
+    chroma_collection: Collection = loaders.get_or_create_index_collection()
+
+    for doc in pypdf_parser(uploaded_file=uploaded_pdf):
+        ids.append(str(uuid.uuid4()))
+        document_texts.append(doc.page_content)
+        document_metadatas.append(doc.metadata)
+
+    chroma_collection.add(ids=ids, documents=document_texts, metadatas=document_metadatas)
+
+    return f"File {uploaded_pdf.name} processed and added to the database!"
+
+
+def format_query_results(query_results: QueryResult, show_similarity: bool) -> List[str]:
+    """Format the search results for improved readability."""
+
+    # Safely retrieve documents, metadatas, and distances, and default to empty lists if they're not provided
+    documents = query_results.get('documents', [[]])[0]
+    metadatas = query_results.get('metadatas', [[]])[0]
+    distances = query_results.get('distances', [[]])[0]
+
+    # Check for mismatched lengths
+    if not (len(documents) == len(metadatas) == len(distances)):
+        raise ValueError("Mismatched lengths for documents, metadatas, and distances lists in query_results.")
+
+    results = []
+    for i, (doc, metadata, distance) in enumerate(zip(query_results['documents'][0],
+                                                      query_results['metadatas'][0],
+                                                      query_results['distances'][0]), start=1):
+        source = metadata.get('source', 'Unknown Source')
+        page_number = metadata.get("page")
+
+        result_str = f"===== Result {i} =====\n"
+        result_str += f"Source: {source}\n\n"
+        result_str += f"Page: {page_number}\n\n"
+        result_str += f"Content: {doc}\n"
+        if show_similarity:
+            result_str += f"Distance: {distance}\n\n"
+        results.append(result_str)
+
+    return results
+
+
+def handle_similarity_search(show_similarity: bool, query: str, k: int) -> Optional[List[str]]:
     """
     Perform a similarity search on the Chroma database using the given query and parameters.
 
@@ -82,109 +127,55 @@ def handle_similarity_search(show_similarity: bool, query: str, k: int, chroma_c
         show_similarity (bool): Whether to show similarity scores.
         query (str): The text query for the similarity search.
         k (int): The number of top results to retrieve.
-        chroma_client (API): The Chroma database client.
-        collection_name (str): The name of the collection in the Chroma database.
-        embeddings (HuggingFaceEmbeddings): The embeddings model to use for similarity calculation.
 
     Returns:
-        List[Tuple[str, float]]: A list of tuples containing the matched document IDs and their similarity scores.
-    """
-
-    # Call the similarity search function
-    return similarity_search(prompt=query,
-                             show_similarity=show_similarity,
-                             num_results=k,
-                             chroma_client=chroma_client,
-                             collection_name=collection_name,
-                             embeddings=embeddings)
-
-
-def remove_directory_recursive(directory: Path):
-    """
-    Remove a directory and all its contents recursively.
-
-    Args:
-        directory (Path): The directory to remove.
-
-    Returns:
-        None
-    """
-
-    for child in directory.iterdir():
-        if child.is_file():
-            child.unlink()
-        elif child.is_dir():
-            remove_directory_recursive(child)
-    directory.rmdir()
-
-
-def clear_directory(directory_path: Path):
-    """
-    Clear the contents of a directory without deleting the directory itself.
-
-    Args:
-        directory_path (Path): The directory to clear.
-
-    Returns:
-        None
-    """
-
-    for item in directory_path.iterdir():
-        if not item.name.startswith('.git'):
-            if item.is_file():
-                item.unlink()
-            elif item.is_dir():
-                remove_directory_recursive(item)
-
-
-def handle_clear_database(chroma_client: API):
-    """
-    Clear the database by deleting all the entries in the specified Chroma collection.
-
-    Args:
-
-    Returns:
-        None
+        Optional[List[str]]: A list of top matching results as strings, or None if no results are found.
     """
 
     try:
-        logging.info('Clearing the database.')
-        clear_directory(Path('app/src/source_documents'))
-        chroma_client.reset()
-        st.success('Database and source documents cleared.')
-        logging.info('Successfully cleared the database and source documents.')
+        chroma_collection: Collection = loaders.get_or_create_index_collection()
+        query_results: QueryResult = chroma_collection.query(query_texts=query, n_results=k)
 
+        if not query_results:
+            logging.info(f"No results found for query: {query}")
+            return
+        return format_query_results(query_results, show_similarity)
     except Exception as e:
-        st.error(f'An error occurred: {e}')
-        logging.error(f'An error occurred while clearing the database: {e}')
-
-
-def handle_get_list_of_files():
-    """
-    Retrieve and display a list of all the files currently stored in the database.
-
-    Args:
-
-    Returns:
-        List[str]: A list of file names.
-    """
-
-    directory_path = "app/src/source_documents"
-
-    # Check if the directory exists
-    if not os.path.exists(directory_path):
-        os.makedirs(directory_path)
-        st.info("No files found in the directory.")
+        logging.error(f"Error during similarity search: {str(e)}")
         return
 
-    # List all PDF files in the directory
-    file_names = [f for f in os.listdir(directory_path)
-                  if os.path.isfile(os.path.join(directory_path, f)) and f.lower().endswith('.pdf')]
 
-    # Display the list to the user
-    if len(file_names) == 0:
-        st.info("No files found in the directory.")
-    else:
-        st.info("List of files in the directory:")
-        for file_name in file_names:
-            st.write(file_name)
+def remove_file_from_db(file_name: str) -> str:
+    try:
+        if file_name == "":
+            return "File name is empty."
+        chroma_collection: Collection = loaders.get_or_create_index_collection()
+        chroma_collection.delete(where={"source": file_name})
+        return f"{file_name} removed from database."
+    except Exception as e:
+        logging.error(f"Error during file removal: {str(e)}")
+        return "Error during file removal."
+
+
+def handle_get_list_of_files() -> set[str] | None:
+    """
+    Retrieve and return a set of file names currently stored in the database.
+
+    Returns:
+        set[str] | None: A set of file names if successful, or None on error.
+
+    Raises:
+        OSError: If an error occurs while retrieving the list of files.
+    """
+
+    try:
+        chroma_collection: Collection = loaders.get_or_create_index_collection()
+        get_result: GetResult = chroma_collection.get(
+            include=["metadatas"]
+        )
+
+        return {metadata['source'] for metadata in get_result['metadatas']}
+
+    except OSError as e:
+        logging.error(f"Error occurred while retrieving the list of files: {e}")
+        return None
