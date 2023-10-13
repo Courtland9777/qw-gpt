@@ -12,7 +12,7 @@ logging.basicConfig(level=logging.INFO)
 @st.cache_resource
 def load_chroma_client() -> API:
     """Load the Chroma API client."""
-    host = os.getenv("CHROMA_HOST", "localhost")
+    host = os.getenv("CHROMA_HOST", "chroma")
     port = os.getenv("CHROMA_PORT", "8000")
     try:
         return chromadb.HttpClient(host=host, port=port)
