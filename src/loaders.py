@@ -6,32 +6,7 @@ import chromadb
 from chromadb.api import API
 from chromadb.api.models import Collection
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-
 logging.basicConfig(level=logging.INFO)
-
-
-@st.cache_resource
-def load_recursive_text_splitter(chunk_size: int = 500, chunk_overlap: int = 50) -> RecursiveCharacterTextSplitter:
-    """
-    Load a RecursiveCharacterTextSplitter object.
-
-    Parameters:
-        chunk_size (int): The size of each chunk in characters.
-        chunk_overlap (int): The overlap between consecutive chunks in characters.
-
-    Returns:
-        RecursiveCharacterTextSplitter: The loaded RecursiveCharacterTextSplitter object.
-    """
-    # Validate input parameters
-    if not isinstance(chunk_size, int) or not isinstance(chunk_overlap, int):
-        raise ValueError("chunk_size and chunk_overlap must be positive integers.")
-    if chunk_size <= 0 or chunk_overlap <= 0:
-        raise ValueError("chunk_size and chunk_overlap must be positive integers.")
-    if chunk_size <= chunk_overlap:
-        raise ValueError("chunk_size must be greater than chunk_overlap.")
-    
-    return RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
 
 
 @st.cache_resource

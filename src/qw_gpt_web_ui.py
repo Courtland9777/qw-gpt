@@ -32,26 +32,20 @@ from loaders import get_or_create_index_collection
 st.title("Query Writer GPT")
 
 
-def configure_sidebar():
+def configure_sidebar() -> bool:
     """
     Configure the sidebar for user input and return the configurations.
 
     Returns:
-        tuple: Contains chunk_size_slider, chunk_overlap_slider, show_similarity_slider
+        tuple: Contains show_similarity_checkbox
     """
     # Header for the sidebar
     st.sidebar.header("Configuration")
 
-    # Slider for selecting the chunk size
-    chunk_size_slider = st.sidebar.slider("Chunk Size:", min_value=300, max_value=2000, value=500)
-
-    # Slider for selecting the chunk overlap
-    chunk_overlap_slider = st.sidebar.slider("Chunk Overlap:", min_value=0, max_value=200, value=50)
-
     # Checkbox for showing similarity numbers
-    show_similarity_slider = st.sidebar.checkbox("Show similarity numbers", value=False)
+    show_similarity_checkbox = st.sidebar.checkbox("Show similarity distance", value=False)
 
-    return chunk_size_slider, chunk_overlap_slider, show_similarity_slider
+    return show_similarity_checkbox
 
 
 def file_names():
@@ -67,7 +61,7 @@ def main():
 
     option = ""
     # Sidebar Configuration
-    chunk_size, chunk_overlap, show_similarity = configure_sidebar()
+    show_similarity = configure_sidebar()
 
     if not file_names:
         st.info("No files found in the database.")
@@ -93,8 +87,7 @@ def main():
     if uploaded_pdf is not None and st.session_state.uploaded_file != uploaded_pdf:
         st.session_state.uploaded_file = uploaded_pdf
         # Handle PDF upload and ingestion
-        upload_response = handle_pdf_upload(chunk_size, chunk_overlap,
-                                            uploaded_pdf=uploaded_pdf)
+        upload_response = handle_pdf_upload(uploaded_pdf=uploaded_pdf)
         st.session_state.options = file_names()
         st.write(upload_response)
 

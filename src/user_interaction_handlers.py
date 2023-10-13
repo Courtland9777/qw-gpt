@@ -27,7 +27,6 @@ import loaders
 import pypdf
 from chromadb import QueryResult, GetResult
 from chromadb.api.models.Collection import Collection
-from langchain.text_splitter import RecursiveCharacterTextSplitter
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 from langchain.schema import Document
 
@@ -36,31 +35,37 @@ logging.basicConfig(level=logging.INFO)
 
 
 def pypdf_parser(uploaded_file: UploadedFile) -> Iterator[Document]:
-    """Parse the uploaded file and return a single Document with concatenated text from all pages."""
+    """
+    Parse the uploaded file and return a single Document with concatenated text from all pages.
 
-    # Use the uploaded_file directly since it's an instance of io.BytesIO
-    pdf_reader = pypdf.PdfReader(uploaded_file)
+    Args:
+        uploaded_file (UploadedFile): The uploaded PDF file that you want to parse.
 
-    # Concatenate the text from all the pages
-    full_text = ''.join(page.extract_text() for page in pdf_reader.pages)
+    Yields:
+        Document: A Document object containing the extracted text from each page of the PDF.
 
-    yield Document(
-        page_content=full_text,
-        metadata={"source": uploaded_file.name},
-    )
+    Returns:
+        None
+    """
+
+    try:
+        pages = pypdf.PdfReader(uploaded_file).pages
+    except Exception as e:
+        logging.exception(f"Error parsing PDF file: {str(e)}")
+        return
+
+    for page in pages:
+        yield Document(
+            page_content=page.extract_text(),
+            metadata={"source": uploaded_file.name, "page": page.page_number},
+        )
 
 
-def handle_pdf_upload(chunk_size: int, chunk_overlap: int,
-                      uploaded_pdf: UploadedFile) -> str:
+def handle_pdf_upload(uploaded_pdf: UploadedFile) -> str:
     """
     Handle PDF upload, process the text, and add it to the Chroma database.
 
     Args:
-        chunk_size (int): The size (in characters) of each text chunk into which the PDF
-            content will be split during processing. A larger chunk size may reduce
-            processing time but may affect granularity.
-        chunk_overlap (int): The number of characters that will overlap between adjacent
-            text chunks. Overlapping can help capture context at chunk boundaries.
         uploaded_pdf (UploadedFile): The uploaded PDF file that you want to process and add
             to the Chroma database.
 
@@ -72,12 +77,9 @@ def handle_pdf_upload(chunk_size: int, chunk_overlap: int,
     document_texts = []
     document_metadatas = []
 
-    splitter: RecursiveCharacterTextSplitter = loaders.load_recursive_text_splitter(chunk_size, chunk_overlap)
-    docs: list[Document] = splitter.split_documents(pypdf_parser(uploaded_file=uploaded_pdf))
-
     chroma_collection: Collection = loaders.get_or_create_index_collection()
 
-    for doc in docs:
+    for doc in pypdf_parser(uploaded_file=uploaded_pdf):
         ids.append(str(uuid.uuid4()))
         document_texts.append(doc.page_content)
         document_metadatas.append(doc.metadata)
@@ -104,12 +106,14 @@ def format_query_results(query_results: QueryResult, show_similarity: bool) -> L
                                                       query_results['metadatas'][0],
                                                       query_results['distances'][0]), start=1):
         source = metadata.get('source', 'Unknown Source')
+        page_number = metadata.get("page")
 
         result_str = f"===== Result {i} =====\n"
         result_str += f"Source: {source}\n\n"
+        result_str += f"Page: {page_number}\n\n"
         result_str += f"Content: {doc}\n"
         if show_similarity:
-            result_str += f"Distance: {distance}\n\n"  # This line was added
+            result_str += f"Distance: {distance}\n\n"
         results.append(result_str)
 
     return results
