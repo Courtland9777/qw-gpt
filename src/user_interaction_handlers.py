@@ -29,7 +29,7 @@ from chromadb import QueryResult, GetResult
 from chromadb.api.models.Collection import Collection
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 from langchain.schema import Document
-
+import concurrent.futures
 
 logging.basicConfig(level=logging.INFO)
 
@@ -61,32 +61,48 @@ def pypdf_parser(uploaded_file: UploadedFile) -> Iterator[Document]:
         )
 
 
-def handle_pdf_upload(uploaded_pdf: UploadedFile) -> str:
-    """
-    Handle PDF upload, process the text, and add it to the Chroma database.
-
-    Args:
-        uploaded_pdf (UploadedFile): The uploaded PDF file that you want to process and add
-            to the Chroma database.
-
-    Returns:
-        None
-    """
-
+def process_pdfs(uploaded_pdfs: List[UploadedFile]) -> List[str]:
     ids = []
     document_texts = []
     document_metadatas = []
 
     chroma_collection: Collection = loaders.get_or_create_index_collection()
 
-    for doc in pypdf_parser(uploaded_file=uploaded_pdf):
-        ids.append(str(uuid.uuid4()))
-        document_texts.append(doc.page_content)
-        document_metadatas.append(doc.metadata)
+    for uploaded_pdf in uploaded_pdfs:
+        for doc in pypdf_parser(uploaded_file=uploaded_pdf):
+            ids.append(str(uuid.uuid4()))
+            document_texts.append(doc.page_content)
+            document_metadatas.append(doc.metadata)
 
     chroma_collection.add(ids=ids, documents=document_texts, metadatas=document_metadatas)
 
-    return f"File {uploaded_pdf.name} processed and added to the database!"
+    return [pdf.name for pdf in uploaded_pdfs]
+
+
+def handle_pdf_upload(uploaded_pdfs: List[UploadedFile]) -> str:
+    """
+    Handle PDF uploads, process the text, and add them to the Chroma database.
+
+    Args:
+        uploaded_pdfs (List[UploadedFile]): A list of uploaded PDF files that you want to process and add
+            to the Chroma database.
+
+    Returns:
+        str: A message indicating the processed files.
+    """
+    with concurrent.futures.ThreadPoolExecutor() as executor:
+        # Split the list into smaller chunks if needed
+        chunk_size = 10
+        results = []
+        for i in range(0, len(uploaded_pdfs), chunk_size):
+            chunk = uploaded_pdfs[i:i + chunk_size]
+            future = executor.submit(process_pdfs, chunk)
+            results.append(future)
+
+        processed_files = [res.result() for res in concurrent.futures.as_completed(results)]
+        flattened_files = [item for sublist in processed_files for item in sublist]
+
+        return f"{', '.join(flattened_files)} processed and added to the database!"
 
 
 def format_query_results(query_results: QueryResult, show_similarity: bool) -> List[str]:
