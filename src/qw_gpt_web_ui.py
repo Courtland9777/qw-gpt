@@ -32,22 +32,6 @@ from loaders import get_or_create_index_collection
 st.title("Query Writer GPT")
 
 
-def configure_sidebar() -> bool:
-    """
-    Configure the sidebar for user input and return the configurations.
-
-    Returns:
-        tuple: Contains show_similarity_checkbox
-    """
-    # Header for the sidebar
-    st.sidebar.header("Configuration")
-
-    # Checkbox for showing similarity numbers
-    show_similarity_checkbox = st.sidebar.checkbox("Show similarity distance", value=False)
-
-    return show_similarity_checkbox
-
-
 def file_names():
     return handle_get_list_of_files()
 
@@ -60,8 +44,6 @@ def main():
         st.session_state.options = file_names()
 
     option = ""
-    # Sidebar Configuration
-    show_similarity = configure_sidebar()
 
     if not file_names:
         st.info("No files found in the database.")
@@ -77,24 +59,32 @@ def main():
 
     # File Upload Section
     st.header("Add PDF to Database")
-    uploaded_pdf = st.file_uploader("Add file to source documents", type=["pdf"], key="unique_key")
+    uploaded_pdf: list = st.file_uploader("Select one or more files to add to the database", type=["pdf"],
+                                          accept_multiple_files=True,
+                                          key="unique_key")
 
-    # Initialize the session state for uploaded file if it doesn't exist
-    if 'uploaded_file' not in st.session_state:
-        st.session_state.uploaded_file = None
+    # Get the filenames of the uploaded PDFs
+    uploaded_filenames = [file.name for file in uploaded_pdf] if uploaded_pdf else []
+
+    # Initialize the session state for uploaded filenames if it doesn't exist
+    if 'uploaded_filenames' not in st.session_state:
+        st.session_state.uploaded_filenames = []
 
     # If there's a new uploaded file, update the session state and process it
-    if uploaded_pdf is not None and st.session_state.uploaded_file != uploaded_pdf:
-        st.session_state.uploaded_file = uploaded_pdf
-        # Handle PDF upload and ingestion
-        upload_response = handle_pdf_upload(uploaded_pdf=uploaded_pdf)
-        st.session_state.options = file_names()
-        st.write(upload_response)
+    if set(uploaded_filenames) != set(st.session_state.uploaded_filenames):
+        st.session_state.uploaded_filenames = uploaded_filenames
+
+        if uploaded_pdf:
+            # Handle PDF upload and ingestion
+            upload_response = handle_pdf_upload(uploaded_pdfs=uploaded_pdf)
+            st.session_state.options = file_names()
+            st.write(upload_response)
 
     # Similarity Search Section
     st.header("Similarity Search")
     with st.form(key='similarity_search_form'):
         query = st.text_input("Enter your query:")
+        show_similarity = st.checkbox("Show similarity distance", value=False)
         k = st.slider("Number of results:", min_value=1, max_value=20, value=5)
         submit_button = st.form_submit_button("Search")
 
