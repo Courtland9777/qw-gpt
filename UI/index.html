@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query Writer GPT</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/search.css">
+    <script src="js/main.js" defer></script>
+    <script src="js/navbar.js" defer></script>
+    <script src="js/search.js" defer></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <a href="index.html">Similarity Search</a>
+        <a href="database.html">Database Management</a>
+    </nav>
+    
+    <!-- Content for similarity search -->
+    <section class="search-section">
+        <h2>Similarity Search</h2>
+        <br>
+        <label for="search-input">Query Input:</label>
+        <textarea id="search-input" class="prompt-text-area" placeholder="Enter your query:"></textarea><br><br><br>
+        <label for="numberOfQueryResults">Number of Responses to Return: </label>
+        <label for="numberOfQueryResults" name="slider-display-value" id="slider-display-value">5</label><br><br>
+        <div class="slide-container">
+            <input type="range" min="1" max="20" value="5" class="slider" id="numberOfQueryResults"><br>
+        </div>
+        <div class="min-and-max-value">
+            <span class="slider-min-value">1</span>
+            <span class="slider-max-value">20</span>
+        </div>
+        <br>
+        <button id="search-btn">Search</button>
+    </section>
+    <section id="search-response" class="search-response-section" hidden="true">
+        <h2>Search Results</h2>
+        <div id="response-area" class="results-container"></div>
+    </section>
+
+<!-- Loading Spinner -->
+<div id="loading-spinner" class="spinner-hidden">
+    <div class="spinner"></div>
+</div>
+
+</body>
+</html>

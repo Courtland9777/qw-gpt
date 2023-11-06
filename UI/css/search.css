@@ -1,0 +1,117 @@
+
+.search-section {
+    max-width: 800px;
+    margin: 50px auto;
+    border: 1px solid rgba(250, 250, 250, 0.2);
+    padding: calc(1em - 1px);
+    border-radius: 0.5rem;
+    background-color: var(--background-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.search-response-section {
+    max-width: 800px;
+    margin: 50px auto;
+    border: 1px solid rgba(250, 250, 250, 0.2);
+    padding: calc(1em - 1px);
+    border-radius: 0.5rem;
+    background-color: var(--background-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.prompt-text-area {
+    width: 85%; 
+    height: 150px;
+}
+
+#search-input {
+    width: 93%;
+    border: 1px solid rgba(250, 250, 250, 0.2);
+    padding: calc(1em - 1px);
+    border-radius: 0.5rem;
+    background-color: #1E1E1E;
+    color: var(--text-color);
+    margin-right: 10px;
+}
+
+#response-area {
+    margin-top: 20px;
+    border: 1px solid rgba(250, 250, 250, 0.2);
+    padding: calc(1em - 1px);
+    border-radius: 0.5rem;
+    background-color: var(--background-color);
+}
+
+.results-container {
+    margin-top: 30px;
+}
+
+.result {
+    padding: 15px;
+    border-radius: 5px;
+    background-color: var(--background-color);
+    margin-bottom: 20px;
+}
+
+.result h3 {
+    margin-top: 0;
+}
+
+.slide-container {
+    display: flex;
+    justify-content: center; /* horizontally center */
+    align-items: center;     /* vertically center */
+    flex-direction: column;  /* stack children vertically */
+    height: 100%;            /* adjust as needed, e.g. 100px, 100vh, etc. */
+    width: 100%;             /* adjust as needed */
+  }
+  
+  /* The slider itself */
+  .slider {
+    -webkit-appearance: none;  /* Override default CSS styles */
+    appearance: none;
+    width: 100%; /* Full-width */
+    height: 8px; /* Specified height */
+    border-radius: 5px;
+    background: #d3d3d3; /* Grey background */
+    outline: none; /* Remove outline */
+    opacity: 0.7; /* Set transparency (for mouse-over effects on hover) */
+    -webkit-transition: .2s; /* 0.2 seconds transition on hover */
+    transition: opacity .2s;
+  }
+  
+  /* Mouse-over effects */
+  .slider:hover {
+    opacity: 1; /* Fully shown on mouse-over */
+  }
+  
+  /* The slider handle (use -webkit- (Chrome, Opera, Safari, Edge) and -moz- (Firefox) to override default look) */
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%; 
+    background: hsl(313, 94%, 39%);
+    cursor: pointer;
+  }
+  
+  .slider::-moz-range-thumb {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #04AA6D;
+    cursor: pointer;
+  }
+
+  .min-and-max-value {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .slider-min-value, .slider-max-value {
+    position: relative;
+    bottom: 10px; /* Adjust as needed to position below the slider */
+    
+}

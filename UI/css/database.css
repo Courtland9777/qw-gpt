@@ -1,0 +1,60 @@
+
+.database-section-pdf {
+    max-width: 800px;
+    margin: 50px auto;
+    border: 1px solid var(--color-border);
+    padding: 2rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-dark-background);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.database-section-list {
+    max-width: 800px;
+    margin: 50px auto;
+    border: 1px solid var(--color-border);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-dark-background);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#add-entry-form {
+    display: flex;
+    justify-content: space-between;
+}
+
+#file-list {
+    /* Remove default list styling */
+    list-style: none;
+    padding-left: 1rem;
+}
+.file-item {
+    /* Flexbox for horizontal alignment and spacing */
+    transition: background-color 0.3s ease;
+    padding-left: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.file-item:hover {
+    background-color: var(--color-hover);
+}
+.delete-icon {
+    cursor: pointer;
+}
+.file-name {
+    flex-grow: 1;
+    margin-left: 0.5rem;
+}
+/* Responsive Design */
+@media (max-width: 768px) {
+    .database-section {
+        max-width: 100%;
+        margin: 20px auto;
+    }
+
+    h2 {
+        font-size: 1.25rem; 
+    }
+}

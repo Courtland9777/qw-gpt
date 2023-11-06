@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Management</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/database.css">
+    <script src="js/main.js" defer></script>
+    <script src="js/navbar.js" defer></script>
+    <script src="js/database.js" defer></script>
+</head>
+<body>
+    <nav>
+        <a href="index.html">Similarity Search</a>
+        <a href="database.html">Database Management</a>
+    </nav>
+    
+    <section class="database-section-pdf">
+        <form id="add-entry-form">
+            <input type="file" id="pdf-file-input" accept=".pdf" style="display: none;" />
+            <button id="add-pdf-button" type="button">Add PDF</button>
+        </form>
+    </section>
+    <section class="database-section-list">
+        <header>
+            <h2>PDFs in Database</h2>
+        </header>
+        <ul id="file-list">
+            <li class="file-item">
+                <span class="file-name">example-file.txt</span>
+                <span class="delete-icon" data-filename="example-file.txt">🗑️</span>
+            </li>
+        </ul>
+    </section>
+
+</body>
+</html>
