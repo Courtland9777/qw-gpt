@@ -8,7 +8,7 @@ services:
     image: qw-gpt
     container_name: qw-gpt
     ports:
-      - "8505:8505"
+      - "8507:8507"
     depends_on:
       - chroma
     deploy:

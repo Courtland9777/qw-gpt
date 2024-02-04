@@ -1,8 +1,8 @@
 """
-Handles for Query Writer GPT Web UI
+Handles for Query Writer GPT Web API
 
 This module provides a set of handler functions for
-    managing user interactions in the Query Writer GPT Streamlit application.
+    managing user interactions in the Query Writer GPT application.
 It includes handlers for:
 - Uploading and processing PDF files.
 - Clearing the existing database.
@@ -11,7 +11,6 @@ It includes handlers for:
 
 Dependencies:
 - logging: For logging information and errors.
-- streamlit: For creating the web UI and managing state.
 - similarity_search: For similarity search functionalities.
 - langchain.vectorstores: For vector storage utilities.
 - langchain.document_loaders: For document loading utilities.
@@ -19,27 +18,59 @@ Dependencies:
 
 """
 
+import os
 import logging
 import uuid
 from typing import Optional, List, Iterator
-import loaders
 
 import pypdf
+import chromadb
+from chromadb.api import API
 from chromadb import QueryResult, GetResult
 from chromadb.api.models.Collection import Collection
-from streamlit.runtime.uploaded_file_manager import UploadedFile
+from fastapi import UploadFile
 from langchain.schema import Document
 import concurrent.futures
 
 logging.basicConfig(level=logging.INFO)
 
 
-def pypdf_parser(uploaded_file: UploadedFile) -> Iterator[Document]:
+def load_chroma_client() -> API:
+    """
+    Load the Chroma API client without Streamlit caching.
+    """
+    host = os.getenv("CHROMA_HOST", "localhost")
+    port = os.getenv("CHROMA_PORT", "8000")
+    try:
+        return chromadb.HttpClient(host=host, port=port)
+    except Exception as e:
+        logging.error(f"Failed to connect to Chroma API: {e}")
+        raise
+
+
+def get_or_create_index_collection(collection_name: str = "index") -> Collection:
+    """
+    Load or create the Index collection without Streamlit caching.
+    """
+    if not isinstance(collection_name, str) or not collection_name.strip():
+        raise ValueError("Invalid collection_name. It must be a non-empty string.")
+
+    client: API = load_chroma_client()
+    logging.debug(f"Executing get_or_create_index_collection for collection: {collection_name}")
+
+    try:
+        return client.get_or_create_collection(name=collection_name)
+    except Exception as e:
+        logging.exception(f"Error occurred while getting or creating the collection: {e}")
+        raise
+
+
+def pypdf_parser(uploaded_file: UploadFile) -> Iterator[Document]:
     """
     Parse the uploaded file and return a single Document with concatenated text from all pages.
 
     Args:
-        uploaded_file (UploadedFile): The uploaded PDF file that you want to parse.
+        uploaded_file (UploadFile): The uploaded PDF file that you want to parse.
 
     Yields:
         Document: A Document object containing the extracted text from each page of the PDF.
@@ -49,7 +80,7 @@ def pypdf_parser(uploaded_file: UploadedFile) -> Iterator[Document]:
     """
 
     try:
-        pages = pypdf.PdfReader(uploaded_file).pages
+        pages = pypdf.PdfReader(uploaded_file.file).pages
     except Exception as e:
         logging.exception(f"Error parsing PDF file: {str(e)}")
         return
@@ -57,16 +88,16 @@ def pypdf_parser(uploaded_file: UploadedFile) -> Iterator[Document]:
     for page in pages:
         yield Document(
             page_content=page.extract_text(),
-            metadata={"source": uploaded_file.name, "page": page.page_number},
+            metadata={"source": uploaded_file.filename, "page": page.page_number},
         )
 
 
-def process_pdfs(uploaded_pdfs: List[UploadedFile]) -> List[str]:
+def process_pdfs(uploaded_pdfs: List[UploadFile]) -> List[str]:
     ids = []
     document_texts = []
     document_metadatas = []
 
-    chroma_collection: Collection = loaders.get_or_create_index_collection()
+    chroma_collection: Collection = get_or_create_index_collection()
 
     for uploaded_pdf in uploaded_pdfs:
         for doc in pypdf_parser(uploaded_file=uploaded_pdf):
@@ -76,15 +107,15 @@ def process_pdfs(uploaded_pdfs: List[UploadedFile]) -> List[str]:
 
     chroma_collection.add(ids=ids, documents=document_texts, metadatas=document_metadatas)
 
-    return [pdf.name for pdf in uploaded_pdfs]
+    return [pdf.filename for pdf in uploaded_pdfs]
 
 
-def handle_pdf_upload(uploaded_pdfs: List[UploadedFile]) -> str:
+def handle_pdf_upload(uploaded_pdfs: List[UploadFile]) -> str:
     """
     Handle PDF uploads, process the text, and add them to the Chroma database.
 
     Args:
-        uploaded_pdfs (List[UploadedFile]): A list of uploaded PDF files that you want to process and add
+        uploaded_pdfs (List[UploadFile]): A list of uploaded PDF files that you want to process and add
             to the Chroma database.
 
     Returns:
@@ -135,12 +166,11 @@ def format_query_results(query_results: QueryResult, show_similarity: bool) -> L
     return results
 
 
-def handle_similarity_search(show_similarity: bool, query: str, k: int) -> Optional[List[str]]:
+def handle_similarity_search(query: str, k: int) -> Optional[QueryResult]:
     """
     Perform a similarity search on the Chroma database using the given query and parameters.
 
     Args:
-        show_similarity (bool): Whether to show similarity scores.
         query (str): The text query for the similarity search.
         k (int): The number of top results to retrieve.
 
@@ -148,24 +178,29 @@ def handle_similarity_search(show_similarity: bool, query: str, k: int) -> Optio
         Optional[List[str]]: A list of top matching results as strings, or None if no results are found.
     """
 
+    if not query:
+        raise ValueError("Invalid query. It must be a non-empty string.")
+    if k < 1:
+        raise ValueError("Invalid value for k. It must be greater than or equal to 1.")
+
     try:
-        chroma_collection: Collection = loaders.get_or_create_index_collection()
+        chroma_collection: Collection = get_or_create_index_collection()
         query_results: QueryResult = chroma_collection.query(query_texts=query, n_results=k)
 
         if not query_results:
             logging.info(f"No results found for query: {query}")
-            return
-        return format_query_results(query_results, show_similarity)
+            return None
+        return query_results
     except Exception as e:
         logging.error(f"Error during similarity search: {str(e)}")
-        return
+        return None
 
 
 def remove_file_from_db(file_name: str) -> str:
     try:
         if file_name == "":
             return "File name is empty."
-        chroma_collection: Collection = loaders.get_or_create_index_collection()
+        chroma_collection: Collection = get_or_create_index_collection()
         chroma_collection.delete(where={"source": file_name})
         return f"{file_name} removed from database."
     except Exception as e:
@@ -173,7 +208,7 @@ def remove_file_from_db(file_name: str) -> str:
         return "Error during file removal."
 
 
-def handle_get_list_of_files() -> set[str] | None:
+def handle_get_list_of_file_names() -> set[str] | None:
     """
     Retrieve and return a set of file names currently stored in the database.
 
@@ -185,7 +220,7 @@ def handle_get_list_of_files() -> set[str] | None:
     """
 
     try:
-        chroma_collection: Collection = loaders.get_or_create_index_collection()
+        chroma_collection: Collection = get_or_create_index_collection()
         get_result: GetResult = chroma_collection.get(
             include=["metadatas"]
         )

@@ -54,8 +54,8 @@ ENV PATH=/venv/bin:$PATH
 
 COPY ./src /app/src
 
-EXPOSE 8505
+EXPOSE 8507
 
 # Default command to run Streamlit app
-CMD ["streamlit", "run", "app/src/qw_gpt_web_ui.py", "--server.port=8505"]
+CMD ["uvicorn", "qw_gpt_api:app", "--host", "0.0.0.0", "--port", "8505"]
 
