@@ -3,8 +3,8 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 from typing import List, Optional
 from chromadb import QueryResult
 
-from src.user_interaction_handlers import (handle_pdf_upload, remove_file_from_db, handle_get_list_of_file_names,
-                                           handle_similarity_search)
+from user_interaction_handlers import (handle_pdf_upload, remove_file_from_db, handle_get_list_of_file_names,
+                                       handle_similarity_search)
 
 app = FastAPI()
 
@@ -35,4 +35,5 @@ async def list_file_names():
 
 
 if __name__ == "__main__":
-    uvicorn.run("qw_gpt_api:app", host="127.0.0.1", port=8507)
+    ph = "True"
+    ## uvicorn.run("qw_gpt_api:app", host="127.0.0.1", port=8507)

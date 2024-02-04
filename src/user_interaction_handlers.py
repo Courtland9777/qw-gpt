@@ -39,7 +39,7 @@ def load_chroma_client() -> API:
     """
     Load the Chroma API client without Streamlit caching.
     """
-    host = os.getenv("CHROMA_HOST", "localhost")
+    host = os.getenv("CHROMA_HOST", "chroma")
     port = os.getenv("CHROMA_PORT", "8000")
     try:
         return chromadb.HttpClient(host=host, port=port)

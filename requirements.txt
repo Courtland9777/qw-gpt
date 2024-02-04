@@ -1,8 +1,9 @@
-langchain==0.0.292
+langchain==0.1.5
 pytest==7.4.0
 pypdf2==3.0.1
 sentence_transformers
-pypdf~=3.16.2
+pypdf~=4.0.1
 chromadb==0.4.10
 uvicorn~=0.23.2
 fastapi~=0.99.1
+python-multipart
