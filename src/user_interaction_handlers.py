@@ -30,6 +30,7 @@ from chromadb.api.models.Collection import Collection
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 from langchain.schema import Document
 import concurrent.futures
+from result_formatting import format_query_results
 
 logging.basicConfig(level=logging.INFO)
 
@@ -103,36 +104,6 @@ def handle_pdf_upload(uploaded_pdfs: List[UploadedFile]) -> str:
         flattened_files = [item for sublist in processed_files for item in sublist]
 
         return f"{', '.join(flattened_files)} processed and added to the database!"
-
-
-def format_query_results(query_results: QueryResult, show_similarity: bool) -> List[str]:
-    """Format the search results for improved readability."""
-
-    # Safely retrieve documents, metadatas, and distances, and default to empty lists if they're not provided
-    documents = query_results.get('documents', [[]])[0]
-    metadatas = query_results.get('metadatas', [[]])[0]
-    distances = query_results.get('distances', [[]])[0]
-
-    # Check for mismatched lengths
-    if not (len(documents) == len(metadatas) == len(distances)):
-        raise ValueError("Mismatched lengths for documents, metadatas, and distances lists in query_results.")
-
-    results = []
-    for i, (doc, metadata, distance) in enumerate(zip(query_results['documents'][0],
-                                                      query_results['metadatas'][0],
-                                                      query_results['distances'][0]), start=1):
-        source = metadata.get('source', 'Unknown Source')
-        page_number = metadata.get("page")
-
-        result_str = f"===== Result {i} =====\n"
-        result_str += f"Source: {source}\n\n"
-        result_str += f"Page: {page_number}\n\n"
-        result_str += f"Content: {doc}\n"
-        if show_similarity:
-            result_str += f"Distance: {distance}\n\n"
-        results.append(result_str)
-
-    return results
 
 
 def handle_similarity_search(show_similarity: bool, query: str, k: int) -> Optional[List[str]]:

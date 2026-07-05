@@ -60,6 +60,16 @@ CHROMA_HOST=localhost CHROMA_PORT=8000 streamlit run src/qw_gpt_web_ui.py --serv
 
 Use Docker Compose unless you intentionally want to manage Chroma separately.
 
+## Local Validation
+
+Run the lightweight local validation path before opening a pull request:
+
+```bash
+bash validate.sh
+```
+
+This compiles the Python source, runs the unit tests, and validates the Docker Compose configuration. It does not start Streamlit or Chroma.
+
 ## License
 
 No standard open-source license file is included. Unless and until a license is added, this project should be treated as all rights reserved.
