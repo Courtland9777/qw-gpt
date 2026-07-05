@@ -20,7 +20,7 @@ This is not production healthcare software, is not HIPAA validated, and has not 
 - `src/loaders.py`: Chroma HTTP client and collection setup.
 - `docker-compose.yml`: Local Streamlit plus Chroma runtime.
 - `Dockerfile`: Streamlit application container image.
-- `app/src/source_documents/`: Tracked sample/source-document area.
+- `app/src/source_documents/ICD-10-CM-Guidelines-April 1, FY2023.pdf`: Only tracked source-document file currently in this repository; do not commit private or sensitive documents.
 
 ## Run With Docker Compose
 
