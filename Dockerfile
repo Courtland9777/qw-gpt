@@ -31,7 +31,7 @@ ENV PATH=/venv/bin:$PATH
 RUN pip install -r requirements.txt
 
 # Final stage:
-FROM ${python} as final
+FROM ${python} AS final
 # Copy the project files into the container
 
 ENV PIP_DEFAULT_TIMEOUT=100 \
@@ -58,4 +58,3 @@ EXPOSE 8505
 
 # Default command to run Streamlit app
 CMD ["streamlit", "run", "app/src/qw_gpt_web_ui.py", "--server.port=8505"]
-

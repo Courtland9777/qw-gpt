@@ -32,8 +32,9 @@ from loaders import get_or_create_index_collection
 st.title("Query Writer GPT")
 
 
-def file_names():
-    return handle_get_list_of_files()
+def file_names() -> list[str]:
+    stored_files = handle_get_list_of_files()
+    return sorted(stored_files) if stored_files else []
 
 
 def main():
@@ -45,7 +46,7 @@ def main():
 
     option = ""
 
-    if not file_names:
+    if not st.session_state.options:
         st.info("No files found in the database.")
     else:
         option = st.selectbox(label="Files in Database", key="select_box", index=0, options=st.session_state.options,
@@ -97,8 +98,7 @@ def main():
                 st.markdown("### Similarity Search Results")
                 for i, result in enumerate(results):
                     st.markdown("---")
-                    formatted_result = result.replace('\n', '<br/>')
-                    st.markdown(f"<font size=4>{formatted_result}</font>", unsafe_allow_html=True)
+                    st.text(result)
 
 
 if __name__ == '__main__':
