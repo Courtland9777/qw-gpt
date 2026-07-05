@@ -1,60 +1,65 @@
 # Query Writer GPT Web UI
 
-## Description
+Query Writer GPT is an independent local prototype and technical project for exploring PDF/document ingestion and retrieval workflows. It uses a Streamlit web UI with Chroma as the backing vector database.
 
-This repository contains the source code for the Query Writer GPT Web UI, an application designed for document management and text similarity search. The application is built using Streamlit and offers features like PDF uploading, similarity search, and database management.
+This is not production healthcare software, is not HIPAA validated, and has not been clinically validated. Do not use it with patient data, protected health information, credentials, private business documents, or other sensitive documents.
 
-## Table of Contents
+## Current Functionality
 
-1. [Features](#features)
-2. [Installation](#installation)
-3. [Usage](#usage)
-4. [Dependencies](#dependencies)
-5. [Contributing](#contributing)
-6. [License](#license)
+- Upload one or more PDF files through the Streamlit UI.
+- Extract page text from uploaded PDFs with `pypdf`.
+- Store extracted page text and source/page metadata in a Chroma collection.
+- Query the Chroma collection from the UI and display matching retrieved text.
+- Optionally show Chroma distance values for returned results.
+- List stored source file names and remove all entries for a selected file.
 
-## Features
+## Project Structure
 
-- **PDF Upload**: Users can upload PDF documents for processing.
-- **Similarity Search**: Perform text similarity searches on the uploaded documents.
-- **Database Management**: Clear the existing database and manage uploaded files.
+- `src/qw_gpt_web_ui.py`: Streamlit application entry point.
+- `src/user_interaction_handlers.py`: PDF ingestion, Chroma query formatting, file listing, and delete handlers.
+- `src/loaders.py`: Chroma HTTP client and collection setup.
+- `docker-compose.yml`: Local Streamlit plus Chroma runtime.
+- `Dockerfile`: Streamlit application container image.
+- `app/src/source_documents/`: Tracked sample/source-document area.
 
-### Modules
+## Run With Docker Compose
 
-1. **qw_gpt_web_ui.py**: Main web UI built using Streamlit.
-2. **similarity_search.py**: Utilities for setting up and performing similarity searches.
-3. **user_interaction_handlers.py**: Handler functions for managing user interactions.
+The supported local run path is Docker Compose:
 
-## Installation
-
-Clone this repository and navigate to the project directory. Then, install the required packages:
-
+```bash
+docker compose up --build
 ```
-git clone https://github.com/yourusername/QueryWriterGPTWebUI.git
-cd QueryWriterGPTWebUI
+
+Then open the Streamlit UI at:
+
+```text
+http://localhost:8505
+```
+
+The Compose file starts:
+
+- `qw-gpt`: Streamlit app on host port `8505`.
+- `chroma`: Chroma service on host port `8000`.
+- `index_data`: Docker volume for Chroma index data.
+
+The app reads these environment variables:
+
+- `CHROMA_HOST`: Chroma host name. Defaults to `chroma`, which matches the Compose service name.
+- `CHROMA_PORT`: Chroma port. Defaults to `8000`.
+
+For normal Compose usage, no extra environment variables are required.
+
+## Local Python Run
+
+Direct local Python execution is possible only when a Chroma service is reachable and dependencies are installed:
+
+```bash
 pip install -r requirements.txt
+CHROMA_HOST=localhost CHROMA_PORT=8000 streamlit run src/qw_gpt_web_ui.py --server.port=8505
 ```
 
-## Usage
-
-To run the application, use the following command:
-
-```
-streamlit run qw_gpt_web_ui.py
-```
-
-## Dependencies
-
-- Streamlit
-- langchain.text_splitter
-- langchain.embeddings
-- langchain.vectorstores
-- Other dependencies can be found in `requirements.txt`.
-
-## Contributing
-
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+Use Docker Compose unless you intentionally want to manage Chroma separately.
 
 ## License
 
-All rights reserved
+No standard open-source license file is included. Unless and until a license is added, this project should be treated as all rights reserved.
