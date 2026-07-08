@@ -1,8 +1,15 @@
-# Query Writer GPT Web UI
+# QwGPT
 
-Query Writer GPT is an independent local prototype and technical project for exploring PDF/document ingestion and retrieval workflows. It uses a Streamlit web UI with Chroma as the backing vector database.
+QwGPT is an independent local prototype for PDF/document processing and retrieval workflows. It uses a Streamlit web UI, `pypdf` PDF text extraction, source/page metadata, result formatting, and Chroma-backed retrieval.
 
-This is not production healthcare software, is not HIPAA validated, and has not been clinically validated. Do not use it with patient data, protected health information, credentials, private business documents, or other sensitive documents.
+This repository is presented as a selected technical project, not as production software or a reusable healthcare product. It is not HIPAA validated, has not been clinically validated, is not deployment-ready, and should not be used with patient data, protected health information, credentials, private business documents, or other sensitive documents.
+
+## Project Status
+
+- Independent local prototype for portfolio review and interview discussion.
+- Demonstrates a document ingestion and retrieval workflow using a local Streamlit plus Chroma run path.
+- Does not claim production readiness, clinical use, patient-data handling, model training, ML research, or public healthcare software status.
+- No standard open-source license is included; treat this repository as all rights reserved unless a future license decision changes that.
 
 ## Current Functionality
 
@@ -20,7 +27,7 @@ This is not production healthcare software, is not HIPAA validated, and has not 
 - `src/loaders.py`: Chroma HTTP client and collection setup.
 - `docker-compose.yml`: Local Streamlit plus Chroma runtime.
 - `Dockerfile`: Streamlit application container image.
-- `app/src/source_documents/ICD-10-CM-Guidelines-April 1, FY2023.pdf`: Only tracked source-document file currently in this repository; do not commit private or sensitive documents.
+- `app/src/source_documents/ICD-10-CM-Guidelines-April 1, FY2023.pdf`: Tracked public guideline PDF used as repository evidence; do not commit private, sensitive, or patient-specific documents.
 
 ## Run With Docker Compose
 
@@ -51,14 +58,14 @@ For normal Compose usage, no extra environment variables are required.
 
 ## Local Python Run
 
-Direct local Python execution is possible only when a Chroma service is reachable and dependencies are installed:
+Direct local Python execution is possible only when a Chroma service is already reachable and dependencies are installed:
 
 ```bash
 pip install -r requirements.txt
 CHROMA_HOST=localhost CHROMA_PORT=8000 streamlit run src/qw_gpt_web_ui.py --server.port=8505
 ```
 
-Use Docker Compose unless you intentionally want to manage Chroma separately.
+Use Docker Compose unless you intentionally want to manage Chroma separately. Do not create local `.env` files, generated data, logs, downloaded PDFs, Chroma indexes, or runtime artifacts for normal validation.
 
 ## Local Validation
 
@@ -68,7 +75,7 @@ Run the lightweight local validation path before opening a pull request:
 bash validate.sh
 ```
 
-This compiles the Python source, runs the unit tests, and validates the Docker Compose configuration. It does not start Streamlit or Chroma.
+This compiles the Python source, runs the unit tests, validates the Docker Compose configuration, and checks the diff for whitespace errors. It does not start Streamlit or Chroma.
 
 ## License
 
