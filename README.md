@@ -1,5 +1,7 @@
 # QwGPT
 
+[![CI](https://github.com/Courtland9777/qw-gpt/actions/workflows/ci.yml/badge.svg)](https://github.com/Courtland9777/qw-gpt/actions/workflows/ci.yml)
+
 QwGPT is an independent local prototype for PDF/document processing and retrieval workflows. It uses a Streamlit web UI, `pypdf` PDF text extraction, source/page metadata, result formatting, and Chroma-backed retrieval.
 
 This repository is presented as a selected technical project, not as production software or a reusable healthcare product. It is not HIPAA validated, has not been clinically validated, is not deployment-ready, and should not be used with patient data, protected health information, credentials, private business documents, or other sensitive documents.
